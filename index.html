@@ -134,6 +134,8 @@ canvas{width:100%;height:84px;display:block;border-radius:8px;background:var(--b
 .vers{display:grid;gap:10px;padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
 .vrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-block:6px;border-top:1px solid var(--line)}
 .vrow:first-of-type{border-top:0}
+.trimbox{display:grid;gap:8px;padding:10px 0 12px;border-top:1px dashed var(--line)}
+.trimcv{width:100%;height:110px;border-radius:10px;background:var(--bg);touch-action:none;cursor:ew-resize}
 .vrow .vlab{flex:1 1 180px;min-width:0;font-size:13px;color:var(--muted)}
 .vrow .vlab b{color:var(--ink)}
 .bank .chip{touch-action:manipulation;-webkit-user-select:none;user-select:none;font-size:13px;padding:7px 9px;min-width:0}
@@ -331,7 +333,7 @@ details p{margin:8px 0 0;color:var(--muted);font-size:14px;max-width:62ch}
     <div class="vers" id="verBox" hidden></div>
     <div class="worse">
       <div class="row between"><div class="label">Sílabas a mejorar</div><button class="small" id="worseBtn">🔎 Revisar mi banco</button></div>
-      <p class="note" id="worseNote">Busca versiones que pueden sonar mal al empalmar: muy cortas o largas, saturadas, con un tono muy distinto al tuyo habitual o guardadas con un corte dudoso. Toca una para oírla y decidir si la borras o la regrabas.</p>
+      <p class="note" id="worseNote">Busca versiones que pueden sonar mal al empalmar: casi todo silencio, con un trozo de otra sílaba pegado delante, muy cortas o largas, saturadas, con un tono muy distinto al tuyo o con un corte dudoso. Al leer, la app ya evita las que tienen el corte claramente mal. Toca una para oírla y recortarla (✂), borrarla o regrabarla.</p>
       <div class="wl" id="worseList" hidden></div>
     </div>
     <div class="backup">
@@ -1277,6 +1279,8 @@ function chooseTakes(ws, pp, base){
     cost += m.next == null ? 0.15 : (m.next === next ? 0 : 0.3);
     if (pp && base){ const f = f0Of(c.take); if (f) cost += 0.15 * Math.abs(12 * Math.log2(base * Math.pow(2, pp[wi][si].st / 12) / f)); }
     if (c.fav) cost -= 0.2;
+    /* Una versión con el corte claramente mal solo se usa si no queda otra */
+    if (baseIssues(c.take, w.syl[si]).some(x => SEVERE.has(x))) cost += 4;
     return cost;
   };
   const join = (a, b) => {
@@ -1409,7 +1413,7 @@ function build(ws){
     if (!c.fav) alt++;
     let d = resample(c.take.data, c.take.sr, sr);
     if (!polish) return { d, miss: false };
-    d = squeezeGaps(tightTrim(d, sr, si === 0 ? 0.03 : 0.07, si === w.syl.length - 1 ? 0.05 : 0.2), sr);
+    d = squeezeGaps(tightTrim(d, sr, si === 0 ? 0.03 : 0.04, si === w.syl.length - 1 ? 0.04 : 0.08), sr);
     if (tRef) d = tiltMatch(d, sr, c.take, tRef);
     d = levelMatch(d, sr);
     return { d, miss: false, f0: pros || minV > 0 ? f0Of(c.take) : 0, f3: flat ? f0Tri(c.take) : null };
@@ -1537,9 +1541,29 @@ function renderBank(){
 }
 /* ---------- Sílabas a mejorar ---------- */
 const issueCache = new WeakMap();
-function baseIssues(t){
+/* Cortes malos que se ven en la propia onda (energía en tramos de 10 ms):
+   · casi todo silencio: la voz ocupa menos del 40 % de la sílaba
+   · sílaba que empieza por p, t, k o ch pero arranca con voz fuerte, luego un hueco (el cierre de la consonante) y después la sílaba:
+     ese primer trozo es el final de la sílaba anterior («e-pre» en vez de «pre») */
+function cutIssues(t, k){
+  const d = t.data, sr = t.sr, fr = Math.max(1, Math.floor(sr * 0.01)), e = frameRms(d, fr), n = e.length, out = [];
+  let mx = 0; for (const v of e) mx = Math.max(mx, v);
+  if (!mx || n < 4) return { out, cut: 0 };
+  const dur = d.length / sr, loud = e.filter(v => v > mx * 0.15).length * 0.01;
+  let cut = 0;
+  if (dur > 0.25 && loud < dur * 0.4) out.push('casi todo silencio');
+  if (k && /^(p|t|k|ch)/.test(k) && (e[0] + e[1] + e[2]) / 3 > mx * 0.3){
+    for (let i = 5; i < Math.min(n - 2, 30); i++){
+      let nxt = 0; for (let j = i + 1; j < Math.min(n, i + 6); j++) nxt = Math.max(nxt, e[j]);
+      if (e[i] < mx * 0.12 && nxt > mx * 0.3){ out.push('empieza con un trozo de otra sílaba'); cut = i * fr; break; }
+    }
+  }
+  return { out, cut };
+}
+const SEVERE = new Set(['muy corta', 'casi todo silencio', 'empieza con un trozo de otra sílaba']);
+function baseIssues(t, k){
   if (issueCache.has(t)) return issueCache.get(t);
-  const d = t.data, out = [], dur = d.length / t.sr;
+  const d = t.data, dur = d.length / t.sr, out = cutIssues(t, k).out;
   if (dur < 0.07) out.push('muy corta'); else if (dur > 0.7) out.push('muy larga');
   let pk = 0; for (const x of d) pk = Math.max(pk, Math.abs(x));
   let flat = 0; const lim = pk * 0.995;
@@ -1550,8 +1574,8 @@ function baseIssues(t){
   return out;
 }
 let worseOn = false, medF0 = 0;
-function issuesOf(t){
-  const out = baseIssues(t).slice(), f = f0Of(t);
+function issuesOf(t, k){
+  const out = baseIssues(t, k).slice(), f = f0Of(t);
   if (f && medF0 && Math.abs(Math.log2(f / medF0)) > 0.45) out.push(f > medF0 ? 'tono muy agudo' : 'tono muy grave');
   return out;
 }
@@ -1562,11 +1586,11 @@ function renderWorse(){
   medF0 = fs.length ? fs[fs.length >> 1] : 0;
   list.innerHTML = ''; let n = 0;
   [...clips.keys()].sort((a, b) => a.localeCompare(b, 'es')).forEach(k => versions(k).forEach((v, i) => {
-    const iss = issuesOf(v.take); if (!iss.length) return;
+    const iss = issuesOf(v.take, k); if (!iss.length) return;
     n++;
     const b = document.createElement('button'); b.className = 'chip has';
     b.innerHTML = k + (v.fav ? ' ★' : ' · v' + (i + 1)) + '<small>' + iss.join(', ') + '</small>';
-    b.onclick = () => { playData(resample(v.take.data, v.take.sr, ac().sampleRate)); selected = k; renderAll(); $('verBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+    b.onclick = () => { playData(resample(v.take.data, v.take.sr, ac().sampleRate)); selected = k; trimOpen = k + '|' + v.id; renderAll(); $('verBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
     list.append(b);
   }));
   if (!n) list.innerHTML = '<span class="note">¡Todo en orden! No he encontrado versiones sospechosas.</span>';
@@ -1575,7 +1599,61 @@ function renderWorse(){
 }
 $('worseBtn').onclick = () => { worseOn = !worseOn || false; if (!worseOn){ $('worseBtn').textContent = '🔎 Revisar mi banco'; } renderWorse(); };
 const POS_TXT = { ini: 'inicio de palabra', med: 'mitad de palabra', fin: 'final de palabra', mono: 'palabra de una sílaba' };
-let delArm = null;
+let delArm = null, trimOpen = null;
+/* Recortar el principio o el final de una versión guardada (p. ej. quitar la «e» que se coló delante de «pre») */
+function trimEditor(k, v){
+  const t = v.take, d = t.data, sr = t.sr, wrap = document.createElement('div'); wrap.className = 'trimbox';
+  const ci = cutIssues(t, k), vs = voicedSpan(d, sr, 0.05);
+  const st = { a: ci.cut || 0, b: d.length, drag: -1 };
+  if (vs && ci.out.includes('casi todo silencio')){ st.a = Math.max(st.a, vs[0]); st.b = vs[1]; }
+  const sug = st.a > 0 || st.b < d.length;
+  const note = document.createElement('p'); note.className = 'note';
+  note.textContent = (sug ? 'Te propongo este recorte (lo sombreado se quita). ' : '') + 'Arrastra las líneas rojas para dejar solo «' + k + '» y escúchalo antes de guardar.';
+  const cv = document.createElement('canvas'); cv.className = 'trimcv';
+  const draw = () => {
+    drawWave(cv, d, { lines: [] });
+    const g = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W) return;
+    const xa = st.a / d.length * W, xb = st.b / d.length * W;
+    g.fillStyle = css('--muted'); g.globalAlpha = 0.28; g.fillRect(0, 0, xa, H); g.fillRect(xb, 0, W - xb, H); g.globalAlpha = 1;
+    g.fillStyle = css('--rec');
+    [[xa, 0], [xb, 1]].forEach(([x, h]) => { g.fillRect(x - 1.5, 4, 3, H - 8); const z = st.drag === h ? 16 : 12; g.fillRect(h ? x - z + 1.5 : x - 1.5, H - z - 2, z, z); });
+  };
+  const X = e => { const r = cv.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
+  cv.addEventListener('pointerdown', e => {
+    const x = X(e) * cv.clientWidth, xa = st.a / d.length * cv.clientWidth, xb = st.b / d.length * cv.clientWidth;
+    st.drag = Math.abs(x - xa) <= Math.abs(x - xb) ? 0 : 1;
+    if (Math.min(Math.abs(x - xa), Math.abs(x - xb)) > 40){ st.drag = -1; return; }
+    cv.setPointerCapture(e.pointerId); e.preventDefault(); draw();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (st.drag < 0) return;
+    const c = Math.round(X(e) * d.length), gap = Math.floor(sr * 0.04);
+    if (st.drag === 0) st.a = Math.max(0, Math.min(st.b - gap, c)); else st.b = Math.min(d.length, Math.max(st.a + gap, c));
+    draw();
+  });
+  const up = () => { if (st.drag < 0) return; st.drag = -1; draw(); playData(resample(finish(d.slice(st.a, st.b), sr), sr, ac().sampleRate)); };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  const row = document.createElement('div'); row.className = 'row';
+  const pl = document.createElement('button'); pl.className = 'small'; pl.textContent = '▶ Cómo queda';
+  pl.onclick = () => playData(resample(finish(d.slice(st.a, st.b), sr), sr, ac().sampleRate));
+  const ok = document.createElement('button'); ok.className = 'primary small'; ok.textContent = '✓ Guardar recorte';
+  ok.onclick = () => {
+    if (st.a === 0 && st.b === d.length){ trimOpen = null; renderVersions(); return; }
+    const nd = finish(d.slice(st.a, st.b), sr), meta = Object.assign({}, t.meta || {}, { dud: false, recortada: true });
+    if (v.fav) saveSyl(k, nd, sr, meta);
+    else {
+      const arr = extras.get(k) || [], i = arr.findIndex(e => e.id === v.id);
+      if (i >= 0){ const nv = { id: v.id, sr, data: nd, meta }; arr[i] = nv; storeX('put', k + '#' + v.id, nv); }
+    }
+    trimOpen = null; renderAll(); if (worseOn) renderWorse();
+  };
+  const no = document.createElement('button'); no.className = 'ghost small'; no.textContent = 'Cancelar';
+  no.onclick = () => { trimOpen = null; renderVersions(); };
+  row.append(pl, ok, no);
+  wrap.append(note, cv, row);
+  requestAnimationFrame(draw);
+  return wrap;
+}
 function renderVersions(){
   const box = $('verBox'), k = selected;
   if (!k || !clips.has(k)){ box.hidden = true; return; }
@@ -1599,9 +1677,12 @@ function renderVersions(){
     if (!m) bits.push('sin ficha');
     const f = f0Of(v.take);
     bits.push(fmt(v.take.data.length / v.take.sr) + ' s' + (f ? ' · ' + Math.round(f) + ' Hz' : ''));
-    const iss = worseOn ? issuesOf(v.take) : baseIssues(v.take);
+    const iss = worseOn ? issuesOf(v.take, k) : baseIssues(v.take, k);
     lab.innerHTML = '<b>' + (v.fav ? '★ Favorita' : 'Versión ' + (i + 1)) + '</b> · ' + bits.join(' · ') + (iss.length ? ' · <span style="color:var(--rec)">⚠ ' + iss.join(', ') + '</span>' : '');
     row.append(pl, lab);
+    const tb = document.createElement('button'); tb.className = 'ghost small'; tb.textContent = '✂ Recortar';
+    tb.onclick = () => { trimOpen = trimOpen === k + '|' + v.id ? null : k + '|' + v.id; renderVersions(); };
+    row.append(tb);
     if (!v.fav){
       const fv = document.createElement('button'); fv.className = 'ghost small'; fv.textContent = '★ Favorita';
       fv.onclick = () => { setFavorite(k, v.id); delArm = null; renderAll(); };
@@ -1618,6 +1699,7 @@ function renderVersions(){
     };
     row.append(del);
     box.append(row);
+    if (trimOpen === k + '|' + v.id) box.append(trimEditor(k, v));
   });
   const note = document.createElement('p'); note.className = 'note';
   note.textContent = 'Al leer, la app elige sola la versión que mejor encaja en cada sitio; la favorita tiene un poco de preferencia y es la que se usa si no hay ninguna mejor. Las versiones nuevas llegan desde la lectura guiada.';
