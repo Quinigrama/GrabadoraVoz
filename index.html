@@ -105,6 +105,18 @@ canvas{width:100%;height:84px;display:block;border-radius:8px;background:var(--b
 .big{font:600 clamp(44px,12vw,64px)/1 var(--mono);min-width:3.2ch;text-align:center;padding:18px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
 .state{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
 .state b{color:var(--ink)}
+.flist{display:grid;gap:8px}
+.flist details{border:1px solid var(--line);border-radius:10px;padding:0 12px}
+.flist summary{cursor:pointer;padding:11px 0;font-weight:600}
+.flist summary small{font:600 12px var(--mono);color:var(--muted);margin-left:6px}
+.flist summary small.done{color:var(--ok)}
+.frow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.frow .ftxt{flex:1 1 150px;min-width:0}
+.frow .ftxt b{font-weight:600}
+.frow .ftxt small{display:block;color:var(--muted);font-size:12px;line-height:1.35;margin-top:2px}
+.frow.got .ftxt b::before{content:"✓ ";color:var(--ok)}
+.frow button{padding:8px 12px;font-size:13px}
+.fadd input{flex:1 1 220px;min-width:0;font:500 15px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:10px 14px}
 .meter{height:8px;border-radius:99px;background:var(--bg);overflow:hidden;border:1px solid var(--line)}
 .meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .05s}
 .meter i.hot{background:var(--rec)}
@@ -211,6 +223,7 @@ details p{margin:8px 0 0;color:var(--muted);font-size:14px;max-width:62ch}
     <button role="tab" id="tab-guided" aria-controls="p-guided" aria-selected="true">Lectura guiada</button>
     <button role="tab" id="tab-single" aria-controls="p-single" aria-selected="false">Sílaba suelta</button>
     <button role="tab" id="tab-bank" aria-controls="p-bank" aria-selected="false">Banco · <span id="count">0</span></button>
+    <button role="tab" id="tab-frases" aria-controls="p-frases" aria-selected="false">Frases · <span id="frCount">0</span></button>
   </div>
 
   <!-- LECTURA GUIADA -->
@@ -246,10 +259,16 @@ details p{margin:8px 0 0;color:var(--muted);font-size:14px;max-width:62ch}
       <div class="review" id="gReview"></div>
       <div class="editbox" id="gEditBox" hidden>
         <div class="row between"><span class="label">Ajusta los cortes de «<span id="gEditWord"></span>»</span><button class="primary" id="gEditClose">Listo</button></div>
-        <p class="note">Arrastra las líneas rojas hasta el hueco o el cambio de sonido entre sílabas. Al soltar suena la sílaba que empieza ahí. Toca abajo cada sílaba para comprobarla.</p>
+        <p class="note">Arrastra las líneas rojas con bolita hasta el hueco o el cambio de sonido entre sílabas. Las de los extremos, con tirador cuadrado, marcan <b>dónde empieza y dónde acaba la palabra</b>: muévelas para recortar un trozo del principio o del final (o para alargarlo si se comió algo). Lo sombreado no se guarda. Al soltar suena la sílaba tocada.</p>
         <p class="note" id="gLearn"></p>
-        <canvas id="gEdit" aria-label="Palabra ampliada con los cortes de sus sílabas"></canvas>
+        <canvas id="gEdit" aria-label="Palabra ampliada con los cortes de sus sílabas y sus extremos"></canvas>
         <div class="row" id="gEditSyl"></div>
+        <div class="row">
+          <button class="recbtn small" id="gReRec">🎙 Regrabar solo esta palabra</button>
+          <span class="note">Si los cortes no hay manera de encuadrarlos, dila otra vez entera y sola, en tu tono de la frase.</span>
+        </div>
+        <div class="meter" aria-hidden="true"><i id="gEditLvl"></i></div>
+        <div class="status" id="gEditMsg"></div>
       </div>
       <div class="row" style="margin-top:12px">
         <button class="primary" id="gSave">Guardar</button>
@@ -282,6 +301,24 @@ details p{margin:8px 0 0;color:var(--muted);font-size:14px;max-width:62ch}
     <label class="check" for="natS"><input type="checkbox" id="natS" class="natural" checked> Grabación natural: sin los filtros del navegador (recomendado en un sitio tranquilo)</label>
     <p class="note">Útil para rellenar huecos o repetir una sílaba que salió mal. Dila seca y natural, sin alargarla. Se para sola a los 2 segundos y el silencio sobrante se recorta.</p>
     <div class="status" id="recStatus"></div>
+  </section>
+
+  <!-- FRASES ENTERAS -->
+  <section class="panel" id="p-frases" role="tabpanel" aria-labelledby="tab-frases" hidden>
+    <div class="row between">
+      <div class="label">Frases enteras con tu voz</div>
+      <span class="pill" id="frPill"></span>
+    </div>
+    <p class="note">Aquí no se trocea nada: cada frase se guarda <b>entera, con su entonación</b>, para sonar tal cual. Están los comentarios de las jugadoras de <b>Mi Chinchorro</b>: cuando tu avatar se siente a la mesa, los dirá con tu voz. Si la frase lleva un nombre o una carta (te sale «Trozo de: …»), grabas los trozos fijos por separado y el nombre lo pondrán tus sílabas. <span id="frSrc"></span></p>
+    <label class="check" for="natF"><input type="checkbox" id="natF" class="natural" checked> Grabación natural: sin los filtros del navegador (recomendado en un sitio tranquilo)</label>
+    <div class="meter" aria-hidden="true"><i id="frLvl"></i></div>
+    <div class="status" id="frStatus">Abre un grupo y pulsa ● Grabar en la frase que quieras.</div>
+    <div class="flist" id="frList"></div>
+    <div class="row fadd">
+      <input type="text" id="frNew" placeholder="Añade otra frase tuya…" aria-label="Frase nueva">
+      <button id="frAdd">＋ Añadir</button>
+    </div>
+    <p class="note">Las frases van en tu copia de seguridad y en Drive junto con las sílabas.</p>
   </section>
 
   <!-- BANCO -->
@@ -431,11 +468,12 @@ let idb = null;
 function openDB(){
   return new Promise(res => {
     try {
-      const r = indexedDB.open(U.dbName('silabas-con-mi-voz'), 2);
+      const r = indexedDB.open(U.dbName('silabas-con-mi-voz'), 3);
       r.onupgradeneeded = () => {
         const db = r.result;
         if (!db.objectStoreNames.contains('clips')) db.createObjectStore('clips');
         if (!db.objectStoreNames.contains('extras')) db.createObjectStore('extras');
+        if (!db.objectStoreNames.contains('frases')) db.createObjectStore('frases');
       };
       r.onsuccess = () => res(r.result);
       r.onerror = () => res(null);
@@ -460,6 +498,7 @@ async function loadAll(){
     extras.get(syl).push(v);
   });
   extras.forEach(a => a.sort((x, y) => x.id - y.id));
+  await loadStore('frases', (k, v) => frases.set(k, v));
 }
 function storeIn(name, op, k, v){
   try {
@@ -607,6 +646,7 @@ function buildBackup(){
     if (v.take.meta) fichas[name] = v.take.meta;
   }));
   files.push({ name: 'fichas.json', data: new TextEncoder().encode(JSON.stringify(fichas)) });
+  frasesBackup(files);
   return makeZip(files);
 }
 
@@ -1613,7 +1653,7 @@ function renderCoverage(){
   $('covTxt').textContent = n + ' de ' + ALL_SYL.size + ' sílabas';
   $('covBar').style.width = (100 * n / ALL_SYL.size) + '%';
 }
-function renderAll(){ renderTape(); renderBank(); renderStudio(); renderGuided(); renderCoverage(); }
+function renderAll(){ renderTape(); renderBank(); renderStudio(); renderGuided(); renderCoverage(); renderFrases(); }
 
 /* ---------- Pestañas ---------- */
 let lastTap = { k: null, t: 0 }, fromBank = false;
@@ -1626,7 +1666,7 @@ function reRecord(k){
   setTimeout(() => $('rec').focus({ preventScroll: true }), 300);
 }
 function showTab(name){
-  ['guided', 'single', 'bank'].forEach(t => {
+  ['guided', 'single', 'bank', 'frases'].forEach(t => {
     $('tab-' + t).setAttribute('aria-selected', t === name);
     $('p-' + t).hidden = t !== name;
   });
@@ -1634,7 +1674,7 @@ function showTab(name){
   $('backBank').hidden = !fromBank;
   if (name === 'guided') requestAnimationFrame(drawG);
 }
-['guided', 'single', 'bank'].forEach(t => $('tab-' + t).onclick = () => showTab(t));
+['guided', 'single', 'bank', 'frases'].forEach(t => $('tab-' + t).onclick = () => showTab(t));
 
 /* ---------- Lectura guiada ---------- */
 let gi = 0, gTake = null;
@@ -1702,7 +1742,8 @@ async function processTake(blob, times){
 function sylAudio(w, j){
   const [a, b] = w.sylRanges[j];
   const d = gTake.data.slice(w.start + a, w.start + b);
-  const isEdge = j === 0 || j === w.sylRanges.length - 1;
+  /* En los extremos se recorta el silencio solo, salvo que hayas movido tú el principio o el final de la palabra */
+  const isEdge = !w.edge && (j === 0 || j === w.sylRanges.length - 1);
   return squeezeGaps(isEdge ? (trimClip(d, gTake.sr, 0.04) || finish(d, gTake.sr)) : finish(d, gTake.sr), gTake.sr);
 }
 function renderReview(){
@@ -1711,7 +1752,7 @@ function renderReview(){
   gTake.words.forEach(w => {
     const row = document.createElement('div'); row.className = 'rword';
     const wb = document.createElement('button'); wb.className = 'wbtn'; wb.textContent = '▶ ' + w.word.word;
-    wb.onclick = () => playData(finish(gTake.data.slice(w.start, w.end), gTake.sr));
+    wb.onclick = () => { const [a, b] = wordSpan(w); playData(finish(gTake.data.slice(a, b), gTake.sr)); };
     row.append(wb);
     w.els = [];
     w.picks = w.word.syl.map((s, j) => {
@@ -1731,11 +1772,9 @@ function renderReview(){
       w.els.push({ p, cb, warn, elig });
       return cb;
     });
-    if (w.word.syl.length > 1){
-      const cut = document.createElement('button'); cut.className = 'ghost cutbtn'; cut.textContent = '✂ Ajustar';
-      cut.onclick = () => openEdit(w);
-      row.append(cut);
-    }
+    const cut = document.createElement('button'); cut.className = 'ghost cutbtn'; cut.textContent = '✂ Ajustar';
+    cut.onclick = () => openEdit(w);
+    row.append(cut);
     box.append(row);
   });
   $('gReviewBox').hidden = false;
@@ -1748,61 +1787,141 @@ function updateSaveBtn(){
 }
 /* Editor de cortes: arrastrar con el dedo o el ratón */
 let edit = null;
-function closeEdit(){ edit = null; $('gEditBox').hidden = true; }
+function closeEdit(){ if (edit && edit.rec && rec) stopRec(); edit = null; $('gEditBox').hidden = true; }
+/* Extremos absolutos de una palabra (lo que se guarda), con los recortes del principio y del final */
+function wordSpan(w){ const R = w.sylRanges; return [w.start + R[0][0], w.start + R[R.length - 1][1]]; }
 function openEdit(w){
-  edit = { w, drag: -1 };
+  if (edit && edit.rec && rec) stopRec();
+  /* Vista: la palabra con un margen a cada lado (sin meterse en la palabra vecina) para poder alargar los extremos */
+  const sr = gTake.sr, pad = Math.floor(sr * 0.25), [a0, a1] = wordSpan(w);
+  let v0 = Math.max(0, a0 - pad), v1 = Math.min(gTake.data.length, a1 + pad);
+  gTake.words.forEach(o => { if (o === w) return; const [b0, b1] = wordSpan(o); if (b1 <= a0) v0 = Math.max(v0, b1); if (b0 >= a1) v1 = Math.min(v1, b0); });
+  edit = { w, drag: -1, v0, v1 };
   $('gEditWord').textContent = w.word.word;
   const box = $('gEditSyl'); box.innerHTML = '';
   w.word.syl.forEach((s, j) => { const b = document.createElement('button'); b.className = 'ghost'; b.textContent = '▶ ' + s; b.onclick = () => playData(sylAudio(w, j)); box.append(b); });
+  const all = document.createElement('button'); all.className = 'ghost'; all.textContent = '▶ Palabra entera';
+  all.onclick = () => { const [s, e] = wordSpan(w); playData(finish(gTake.data.slice(s, e), gTake.sr)); };
+  box.append(all);
   $('gEditBox').hidden = false;
+  status($('gEditMsg'), '');
   const learnt = Object.entries(cutBias).filter(([t, b]) => b.n >= 3 && CUT_TYPES[t] && Math.abs(biasOf(t)) >= 0.02).map(([t]) => CUT_TYPES[t] + ' ' + (biasOf(t) > 0 ? 'un poco más tarde' : 'un poco antes') + ' (' + Math.round(Math.abs(biasOf(t)) * 100) + ' % del hueco)');
   $('gLearn').textContent = learnt.length ? '🧠 Ya aprendí de tus ajustes y corrijo solo: ' + learnt.join(' · ') + '.' : '🧠 Cuando guardes, la app aprende de cómo mueves los cortes: tras unos cuantos ajustes del mismo tipo, empezará a corregirlos sola.';
   drawEdit();
   $('gEditBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
+/* Tiradores: 0 = principio de la palabra, 1…n-1 = cortes entre sílabas, n = final de la palabra (posiciones relativas a w.start) */
+function handles(w){
+  const R = w.sylRanges, n = R.length;
+  return Array.from({ length: n + 1 }, (_, h) => h === 0 ? R[0][0] : h === n ? R[n-1][1] : R[h][0]);
+}
 function drawEdit(){
   if (!edit) return;
-  const w = edit.w, cv = $('gEdit'), seg = gTake.data.subarray(w.start, w.end), len = w.end - w.start;
-  const cuts = w.sylRanges.slice(1).map(r => r[0]);
-  drawWave(cv, seg, { lines: [] });
+  const w = edit.w, cv = $('gEdit'), vlen = edit.v1 - edit.v0, n = w.sylRanges.length;
+  const X = c => (w.start + c - edit.v0) / vlen;
+  drawWave(cv, gTake.data.subarray(edit.v0, edit.v1), { lines: [] });
   const g = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight;
+  if (!W) return;
+  const hs = handles(w), xs = X(hs[0]) * W, xe = X(hs[n]) * W;
+  /* Lo que queda fuera de la palabra, sombreado */
+  g.fillStyle = css('--muted'); g.globalAlpha = 0.28;
+  g.fillRect(0, 0, Math.max(0, xs), H); g.fillRect(xe, 0, Math.max(0, W - xe), H);
+  g.globalAlpha = 1;
   g.font = '600 13px ' + css('--mono'); g.textAlign = 'center'; g.fillStyle = css('--ink');
-  w.sylRanges.forEach(([a, b], j) => g.fillText(w.word.syl[j], (a + b) / 2 / len * W, 16));
+  w.sylRanges.forEach(([a, b], j) => g.fillText(w.word.syl[j], (X(a) + X(b)) / 2 * W, 16));
   g.fillStyle = css('--rec');
-  cuts.forEach((c, i) => { const x = c / len * W; g.fillRect(x - 1.5, 22, 3, H - 30); g.beginPath(); g.arc(x, H - 9, i === edit.drag ? 9 : 7, 0, Math.PI * 2); g.fill(); });
+  hs.forEach((c, h) => {
+    const x = X(c) * W, big = h === edit.drag;
+    if (h === 0 || h === n){
+      g.fillRect(x - 1.5, 4, 3, H - 8);
+      const s = big ? 16 : 12, dx = h === 0 ? -s + 1.5 : -1.5;
+      g.fillRect(x + dx, H - s - 2, s, s);
+    } else {
+      g.fillRect(x - 1.5, 22, 3, H - 30); g.beginPath(); g.arc(x, H - 9, big ? 9 : 7, 0, Math.PI * 2); g.fill();
+    }
+  });
 }
 function editX(e){ const r = $('gEdit').getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); }
 $('gEdit').addEventListener('pointerdown', e => {
-  if (!edit) return;
-  const w = edit.w, len = w.end - w.start, x = editX(e), W = $('gEdit').clientWidth;
+  if (!edit || edit.rec) return;
+  const w = edit.w, vlen = edit.v1 - edit.v0, x = editX(e), W = $('gEdit').clientWidth;
   let best = -1, bd = 1e9;
-  w.sylRanges.slice(1).forEach((r, i) => { const dpx = Math.abs(r[0] / len - x) * W; if (dpx < bd){ bd = dpx; best = i; } });
+  handles(w).forEach((c, h) => { const dpx = Math.abs((w.start + c - edit.v0) / vlen - x) * W; if (dpx <= bd){ bd = dpx; best = h; } });
   if (best < 0 || bd > 40) return;
   edit.drag = best; $('gEdit').setPointerCapture(e.pointerId); e.preventDefault(); drawEdit();
 });
 $('gEdit').addEventListener('pointermove', e => {
   if (!edit || edit.drag < 0) return;
-  const w = edit.w, len = w.end - w.start, i = edit.drag + 1, gap = Math.floor(gTake.sr * 0.03);
-  const lo = w.sylRanges[i-1][0] + gap, hi = w.sylRanges[i][1] - gap;
-  const c = Math.max(lo, Math.min(hi, Math.round(editX(e) * len)));
-  w.sylRanges[i-1][1] = c; w.sylRanges[i][0] = c;
+  const w = edit.w, R = w.sylRanges, n = R.length, h = edit.drag, gap = Math.floor(gTake.sr * 0.03);
+  const c0 = Math.round(edit.v0 + editX(e) * (edit.v1 - edit.v0)) - w.start;
+  if (h === 0) R[0][0] = Math.max(edit.v0 - w.start, Math.min(R[0][1] - gap, c0));
+  else if (h === n) R[n-1][1] = Math.min(edit.v1 - w.start, Math.max(R[n-1][0] + gap, c0));
+  else { const c = Math.max(R[h-1][0] + gap, Math.min(R[h][1] - gap, c0)); R[h-1][1] = c; R[h][0] = c; }
   drawEdit();
 });
 const endDrag = e => {
   if (!edit || edit.drag < 0) return;
-  const w = edit.w, i = edit.drag + 1; edit.drag = -1;
-  w.touched && w.touched.add(i);
-  [i - 1, i].forEach(j => {
+  const w = edit.w, h = edit.drag, n = w.sylRanges.length; edit.drag = -1;
+  let js, play;
+  if (h === 0 || h === n){ w.edge = true; play = h === 0 ? 0 : n - 1; js = [play]; }
+  else { w.touched && w.touched.add(h); js = [h - 1, h]; play = h; }
+  js.forEach(j => {
     w.sure[j] = true;
     const el = w.els[j]; el.p.classList.remove('doubt'); if (el.warn){ el.warn.remove(); el.warn = null; }
     if (el.elig && !el.cb.checked){ el.cb.checked = true; el.p.classList.add('on'); }
   });
   updateSaveBtn(); drawEdit(); drawG();
-  playData(sylAudio(w, i));
+  playData(sylAudio(w, play));
 };
 $('gEdit').addEventListener('pointerup', endDrag);
 $('gEdit').addEventListener('pointercancel', endDrag);
 $('gEditClose').onclick = () => { closeEdit(); };
+/* Silencio antes y después de la voz: devuelve [inicio, fin] en muestras, o null si no se oye nada */
+function voicedSpan(d, sr, rel){
+  const fr = Math.max(1, Math.floor(sr * 0.01)), rms = frameRms(d, fr);
+  const max = Math.max(0, ...rms);
+  if (max < 0.004) return null;
+  const thr = Math.max(max * rel, 0.002);
+  const first = rms.findIndex(r => r > thr);
+  let last = rms.length - 1; while (last > 0 && rms[last] <= thr) last--;
+  return [Math.max(0, first * fr - Math.floor(sr * 0.01)), Math.min(d.length, (last + 1) * fr + Math.floor(sr * 0.03))];
+}
+/* Regrabar solo la palabra abierta en el editor: la toma nueva se añade al final de la grabación y se trocea otra vez */
+$('gReRec').onclick = () => {
+  if (rec){ if (edit && edit.rec) stopRec(); return; }
+  if (!edit || !gTake) return;
+  const w = edit.w, take = gTake;
+  stopAll(); edit.rec = true;
+  status($('gEditMsg'), 'Grabando… di «' + w.word.word + '» entera, en el tono que tenía en la frase, y pulsa Parar.');
+  record({
+    maxMs: 6000, lvl: $('gEditLvl'), btn: $('gReRec'), idleText: '🎙 Regrabar solo esta palabra',
+    onFail: () => { if (edit) edit.rec = false; },
+    onBlob: async blob => {
+      if (edit) edit.rec = false;
+      if (gTake !== take) return;
+      let m;
+      try { m = await decodeMono(blob); }
+      catch(e){ status($('gEditMsg'), 'No he podido leer la grabación. Prueba otra vez.', 'err'); return; }
+      const sr = take.sr, d = resample(m.data, m.sr, sr), sp0 = voicedSpan(d, sr, 0.05);
+      if (!sp0 || sp0[1] - sp0[0] < sr * 0.08){ status($('gEditMsg'), 'No se oye la palabra. Acércate un poco al micro y vuelve a probar.', 'err'); return; }
+      const pad = Math.floor(sr * 0.2), s0 = Math.max(0, sp0[0] - pad), s1 = Math.min(d.length, sp0[1] + pad);
+      const gapN = Math.floor(sr * 0.4), old = take.data, nd = new Float32Array(old.length + gapN + (s1 - s0));
+      nd.set(old, 0); nd.set(d.subarray(s0, s1), old.length + gapN);
+      take.data = nd;
+      w.start = old.length + gapN + (sp0[0] - s0); w.end = w.start + (sp0[1] - sp0[0]);
+      const sp = splitSyllables(nd.subarray(w.start, w.end), sr, w.word.syl);
+      Object.assign(w, { sylRanges: sp.ranges, sure: sp.sure, types: sp.types || [], valleys: sp.valleys || [], auto: sp.ranges.map(r => r[0]), touched: new Set(), edge: false, redo: (w.redo || 0) + 1 });
+      /* Se repinta la revisión sin perder lo que habías marcado en las demás palabras */
+      const prev = take.words.map(x => x === w ? null : x.picks.map(c => c.checked));
+      renderReview();
+      take.words.forEach((x, i) => { if (prev[i]) x.picks.forEach((c, j) => { c.checked = prev[i][j]; x.els[j].p.classList.toggle('on', c.checked); }); });
+      updateSaveBtn(); drawG(); openEdit(w);
+      const nd2 = w.sure.filter(x => !x).length, lv = levelReport(d.subarray(sp0[0], sp0[1]));
+      status($('gEditMsg'), 'Palabra regrabada' + (w.redo > 1 ? ' (toma ' + (w.redo + 1) + ')' : '') + '. ' + (nd2 ? 'Hay ' + nd2 + (nd2 === 1 ? ' sílaba dudosa' : ' sílabas dudosas') + ': ajusta los cortes si hace falta.' : 'Los cortes parecen limpios.') + lv, nd2 || lv ? 'err' : 'ok');
+      playData(finish(nd.slice(...wordSpan(w)), sr));
+    }
+  });
+};
 $('gSave').onclick = () => {
   gTake.words.forEach(w => (w.touched || []).forEach(i => {
     const type = w.types[i - 1], gapS = w.valleys[i - 1]; if (!type || !gapS || !CUT_TYPES[type]) return;
@@ -2047,11 +2166,167 @@ $('rndTxt').onclick = () => {
 };
 document.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => { $('txt').value = b.dataset.ex; renderTape(); });
 
+/* ---------- Frases enteras (Mi Chinchorro y lo que venga) ---------- */
+/* Cada frase se guarda entera, con su entonación, en el almacén «frases» de esta misma base de datos (una por usuario).
+   Mi Chinchorro vive en el mismo sitio (quinigrama.github.io), así que podrá leerlas directamente:
+   base «silabas-con-mi-voz» (o «silabas-con-mi-voz--<usuario>»), almacén «frases», clave = claveFrase(texto),
+   valor = { t, cat, sr, data (Float32Array) }. Si una frase lleva {h}, {p} o {c}, se graban por separado los trozos fijos. */
+const frases = new Map();
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const FR_SNAP = {"inicio":["¡A ver quién paga hoy! 💸","Barajad bien, que la última vez hubo trampa 😏","Hoy vengo con suerte 🍀","¡Venga, que empiece la partida! 🃏","Yo hoy no pago ni una raya, [G:avisadas estáis|avisados estáis|ya lo sabéis] 😌"],"coge":["Gracias, {p}, me venía de perlas 😘","¡Uy, qué bien! Esa me la quedo","Mmm… esta me gusta 🤭","Tú tira, {p}, tú tira, que yo recojo 😏","¡Justo la que buscaba! 😍"],"cogeTuya":["Gracias, {h}, me venía de perlas 😘","{h}, qué [T:generosa|generoso] estás hoy 🤭","¡Ay, {h}, que me la has puesto a huevo! 😂","Esa no la tenías que haber tirado, {h} 😏"],"figura":["Ahí va {c}, que pesa mucho","Fuera figuras, que suman mucho","Toma {c}, para quien le haga falta 😅","Esa no me sirve ni para abanicarme 🪭"],"cierra":["¡Cierro! A contar, [G:chicas|chicos|familia] 😎","¡Hala, cerrado! 😏","Lo siento, [G:guapas|guapos|cariños], pero cierro 💅","¡Cierre al canto! 🎺","¡A contar puntitos! 🧮","Me planto, a contar puntos 😂"],"menos10":["¡Menos diez! Toma ya 💃","¡Todo ligado! Aprended, aprended 😌","¡Menos diez! ¿Quién da más? 😎"],"chinchon":["¡¡Chinchón!! 😱🎉","¡No me lo puedo creer! ¡CHINCHÓN! 🥳"],"tuCierras":["¡Qué suerte tiene [T:la|el] {h}! 🍀","¡Ya ha cerrado [T:esta|este]! 😱","Hay que vigilar a {h}, que es muy [T:lista|listo] 🕵️","¡{h}, eres [T:una lagarta|un lagarto]! 😂","¡Pero si yo iba a cerrar ahora! 😤","¡Anda, {h} ha cerrado! 😱","¡Qué buena mano lleva {h}! 🍀"],"raya":["¡Ay, otra raya! 😩","Apúntamela, que ya la pago…","Esto es un robo, ¡un robo! 😤","Me reengancho, que esto no ha acabado 💪","Bueno, la próxima es mía…","¡Qué mala pata tengo hoy! 🙈"],"rayaTuya":["¡Una rayita para {h}! 😜","¡{h}, a pagar! Ji, ji 🤭","Esa raya te queda muy bien, {h} 😂","¡Ay, {h}, que te vas a arruinar! 💸"],"gana":["Ji, ji, ji 🤭","Qué bien voy… no digo nada 🤐","Hoy me llevo el bote, ya veréis 💰","Ay, qué suerte tengo hoy 🍀","[G:Tranquilas|Tranquilos|Tranquilidad], que no se me sube a la cabeza 😌"],"cerca":["Uy, que me la cargo… 😬","Con cuidadito, que voy [Y:justa|justo]","Virgen santa, qué puntos tengo 🙈","Ay, que esta mano me toca pagar…"],"farol":["Uy, qué malas 😮‍💨","Hoy no me entra ni una…","Madre mía, qué cartas me dais 🙄","Esta mano la pierdo, ya veréis","No ligo nada, ¡nada!","Yo con estas cartas me voy a casa 😩","Ay, qué desastre de mano…","Pues yo voy fatal, para que lo sepáis","Qué rachita llevo… 😔","Ni una pareja, os lo juro"],"cierraFarol":["¿Yo dije que iba mal? ¡Cierro! 😇","Uy, mira, ha entrado… ¡cierro! 🤭","Ji, ji… ¡cierro! 🤫","Pues al final… ¡cierro! 😏","Milagro, [G:chicas|chicos|familia]: ¡cierro! 🙏"],"pillada":["¡Anda que tus cartas malas, {p}! 🙄","¡[T:Mentirosa|Mentiroso]! ¿No decías que ibas fatal? 😂","Ya decía yo que tanto quejarse… 🤨","¡[T:Esta|Este] siempre igual, llorando y cerrando! 😤","La próxima vez no me lo creo, {p} 😒","¡Qué cuentista eres, {p}! 😂","{p}, a ti no te vuelvo a creer en la vida 🙅"],"prisa":["¿Quién juga 😮‍💨?","¿Quién juga 😮‍💨?","¿Piensas tirar hoy, {h}? ☕","{h}, que se enfría el café ☕","Venga, {h}, que nos hacemos mayores 😅","Piénsatelo, piénsatelo… 🥱","{h}, ¿te has dormido? 😴"],"quienJuega":["¿Quién juga 😮‍💨?"],"rayaOtra":["¡Una rayita para {p}! 😜","¡{p}, a pagar! Ji, ji 🤭","Esa raya te queda muy bien, {p} 😂","¡Ay, {p}, que te vas a arruinar! 💸"],"otraCierra":["¡Qué suerte tiene [T:la|el] {p}! 🍀","¡Ya ha cerrado [T:esta|este]! 😱","Hay que vigilar a {p}, que es muy [T:lista|listo] 🕵️","¡{p}, eres [T:una lagarta|un lagarto]! 😂","¡Pero si yo iba a cerrar ahora! 😤","¡Anda, {p} ha cerrado! 😱","¡Qué buena mano lleva {p}! 🍀"]};
+const FR_CATS = { quienJuega: '¿Quién juega?', prisa: 'Metiendo prisa', inicio: 'Al empezar la partida', coge: 'Al coger una carta', cogeTuya: 'Al coger la tuya',
+  figura: 'Al tirar una figura', cierra: 'Al cerrar', menos10: 'Menos diez', chinchon: '¡Chinchón!', tuCierras: 'Cuando cierras tú', otraCierra: 'Cuando cierra otra',
+  raya: 'Cuando le apuntan una raya', rayaTuya: 'Tu raya', rayaOtra: 'La raya de otra', gana: 'Cuando va ganando', cerca: 'Cuando va justa',
+  farol: 'Farol: se queja de sus cartas', cierraFarol: 'Cierra después del farol', pillada: 'Pillada en el farol', mias: 'Mis frases', otras: 'Otras que tienes grabadas' };
+const HUECO = { h: 'tu nombre', p: 'otro nombre', c: 'la carta' };
+const SIN_EMOJI = /[\p{Extended_Pictographic}‍️]/gu;
+function claveFrase(t){ return String(t).normalize('NFC').toLowerCase().replace(SIN_EMOJI, '').replace(/[¡!¿?.,;:…"«»()\[\]]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function limpiaFrase(t){
+  let s = String(t).normalize('NFC').replace(SIN_EMOJI, '').replace(/\s+/g, ' ').replace(/\s+([!?.,;:…])/g, '$1').replace(/^[\s,;:]+|[\s,;:]+$/g, '');
+  [['¡', '!'], ['¿', '?']].forEach(([o, c]) => { const a = s.includes(o), b = s.includes(c); if (a && !b) s += c; else if (b && !a) s = o + s; });
+  return s;
+}
+function variantes(f){
+  const m = f.match(/\[([TYG]):([^\]]*)\]/);
+  return m ? [...new Set(m[2].split('|'))].flatMap(o => variantes(f.replace(m[0], o))) : [f];
+}
+function misFrases(){ try { const l = JSON.parse(localStorage.getItem(U.key('scmv-misfrases')) || '[]'); return Array.isArray(l) ? l : []; } catch(e){ return []; } }
+function setMisFrases(l){ try { localStorage.setItem(U.key('scmv-misfrases'), JSON.stringify(l)); } catch(e){} }
+let frSrc = FR_SNAP, frLive = false, frRec = null;
+function listaFrases(){
+  const items = new Map();
+  const add = (t, cat, ctx) => {
+    const k = claveFrase(t); if (!k) return;
+    let it = items.get(k); if (!it){ it = { k, t, cat, ctx: new Set() }; items.set(k, it); }
+    if (ctx) it.ctx.add(ctx);
+  };
+  const cats = Object.keys(FR_CATS).filter(c => frSrc[c]).concat(Object.keys(frSrc).filter(c => !FR_CATS[c]));
+  cats.forEach(cat => (Array.isArray(frSrc[cat]) ? frSrc[cat] : []).forEach(f0 => variantes(String(f0)).forEach(f => {
+    const parts = f.split(/\{([hpc])\}/);
+    if (parts.length === 1) return add(limpiaFrase(f), cat, null);
+    const ctx = limpiaFrase(parts.map((x, i) => i % 2 ? '[' + HUECO[x] + ']' : x).join(''));
+    parts.forEach((x, i) => { if (i % 2) return; const t = limpiaFrase(x); if (/\p{L}/u.test(t)) add(t, cat, ctx); });
+  })));
+  misFrases().forEach(t => add(limpiaFrase(t), 'mias', null));
+  frases.forEach((v, k) => { if (!items.has(k)) items.set(k, { k, t: v.t || k, cat: 'otras', ctx: new Set() }); });
+  return [...items.values()];
+}
+function frAudio(v){ return resample(v.data, v.sr, ac().sampleRate); }
+function renderFrases(){
+  const box = $('frList'); if (!box) return;
+  const list = listaFrases(), open = new Set([...box.querySelectorAll('details[open]')].map(d => d.dataset.cat));
+  if (!box.children.length) open.add('quienJuega');
+  const game = list.filter(it => it.cat !== 'mias' && it.cat !== 'otras'), gotG = game.filter(it => frases.has(it.k)).length;
+  $('frCount').textContent = frases.size;
+  $('frPill').textContent = 'Chinchorro: ' + gotG + ' de ' + game.length;
+  $('frPill').className = 'pill' + (gotG === game.length ? ' none' : '');
+  $('frSrc').textContent = frLive ? 'Lista al día con el juego.' : 'Lista de frases del juego (copia de diciembre de 2026).';
+  box.innerHTML = '';
+  const order = [...new Set(list.map(it => it.cat))];
+  order.forEach(cat => {
+    const its = list.filter(it => it.cat === cat), got = its.filter(it => frases.has(it.k)).length;
+    const d = document.createElement('details'); d.dataset.cat = cat; d.open = open.has(cat);
+    const sm = document.createElement('summary');
+    sm.innerHTML = '<span>' + esc(FR_CATS[cat] || cat) + '</span> <small class="' + (got === its.length ? 'done' : '') + '">' + got + ' / ' + its.length + '</small>';
+    d.append(sm);
+    its.forEach(it => {
+      const v = frases.get(it.k), row = document.createElement('div'); row.className = 'frow' + (v ? ' got' : '');
+      const tx = document.createElement('div'); tx.className = 'ftxt';
+      tx.innerHTML = '<b>' + esc(it.t) + '</b>' + (it.ctx.size ? '<small>Trozo de: ' + [...it.ctx].slice(0, 2).map(esc).join(' · ') + (it.ctx.size > 2 ? ' …' : '') + '</small>' : '');
+      const rb = document.createElement('button'); rb.className = 'recbtn'; rb.textContent = v ? '● Otra vez' : '● Grabar';
+      rb.onclick = () => grabarFrase(it, rb, v ? '● Otra vez' : '● Grabar');
+      if (frRec === it.k){ rb.classList.add('on'); rb.textContent = '■ Parar'; }
+      const pb = document.createElement('button'); pb.textContent = '▶'; pb.disabled = !v; pb.setAttribute('aria-label', 'Escuchar ' + it.t);
+      pb.onclick = () => { const x = frases.get(it.k); x && playData(frAudio(x)); };
+      row.append(tx, rb, pb);
+      if (v || cat === 'mias'){
+        const db = document.createElement('button'); db.className = 'ghost'; db.textContent = '🗑'; db.setAttribute('aria-label', 'Borrar ' + it.t);
+        db.onclick = () => {
+          if (v && !confirm('¿Borrar tu grabación de «' + it.t + '»?')) return;
+          if (v){ frases.delete(it.k); storeIn('frases', 'del', it.k); }
+          else if (cat === 'mias') setMisFrases(misFrases().filter(t => claveFrase(t) !== it.k));
+          renderFrases(); status($('frStatus'), v ? 'Grabación borrada.' : 'Frase quitada de la lista.');
+        };
+        row.append(db);
+      }
+      d.append(row);
+    });
+    box.append(d);
+  });
+}
+function grabarFrase(it, btn, idle){
+  if (rec){ if (frRec) stopRec(); return; }
+  stopAll(); frRec = it.k;
+  status($('frStatus'), 'Grabando «' + it.t + '»… dila entera y con su entonación, como en la partida, y pulsa Parar.');
+  record({
+    maxMs: 12000, lvl: $('frLvl'), btn, idleText: idle,
+    onFail: () => { frRec = null; },
+    onBlob: async blob => {
+      frRec = null;
+      let m;
+      try { m = await decodeMono(blob); }
+      catch(e){ renderFrases(); status($('frStatus'), 'No he podido leer la grabación. Prueba otra vez.', 'err'); return; }
+      const sp = voicedSpan(m.data, m.sr, 0.03);
+      if (!sp || sp[1] - sp[0] < m.sr * 0.15){ renderFrases(); status($('frStatus'), 'No se oye la frase. Acércate un poco al micro y vuelve a probar.', 'err'); return; }
+      const pad = Math.floor(m.sr * 0.04), raw = m.data.slice(Math.max(0, sp[0] - pad), Math.min(m.data.length, sp[1] + pad));
+      const lv = levelReport(raw), v = { t: it.t, cat: it.cat, sr: m.sr, data: finish(raw, m.sr), at: Date.now() };
+      frases.set(it.k, v); storeIn('frases', 'put', it.k, v); askPersist();
+      renderFrases();
+      status($('frStatus'), '«' + it.t + '» guardada (' + fmt((sp[1] - sp[0]) / m.sr, 1) + ' s). Escúchala con ▶ y, si no te convence, grábala otra vez.' + lv, lv ? 'err' : 'ok');
+      playData(frAudio(v));
+    }
+  });
+}
+$('frAdd').onclick = () => {
+  const t = limpiaFrase($('frNew').value);
+  if (!/\p{L}/u.test(t)) return status($('frStatus'), 'Escribe primero la frase.', 'err');
+  const k = claveFrase(t);
+  if (listaFrases().some(it => it.k === k)) return status($('frStatus'), 'Esa frase ya está en la lista.', 'err');
+  setMisFrases(misFrases().concat(t)); $('frNew').value = '';
+  renderFrases();
+  const nd = $('frList').querySelector('details[data-cat="mias"]'); if (nd){ nd.open = true; nd.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  status($('frStatus'), 'Añadida a «Mis frases». Ya puedes grabarla.', 'ok');
+};
+$('frNew').addEventListener('keydown', e => { if (e.key === 'Enter') $('frAdd').click(); });
+/* La lista se coge del propio juego (mismo sitio web) para que siempre esté al día; si no se puede, vale la copia de arriba */
+if (location.hostname.endsWith('github.io')){
+  fetch('/MiChinchorro/comun/comentarios.js', { cache: 'no-cache' }).then(r => r.ok ? r.text() : Promise.reject())
+    .then(src => { const F = new Function(src + '\n;return FRASES;')(); if (F && typeof F === 'object' && Object.keys(F).length){ frSrc = F; frLive = true; renderFrases(); } })
+    .catch(() => {});
+}
+function frasesBackup(files){
+  const man = {}; let n = 0;
+  [...frases.entries()].sort((a, b) => a[0].localeCompare(b[0], 'es')).forEach(([k, v]) => {
+    const name = 'f' + String(++n).padStart(3, '0') + '.wav';
+    files.push({ name: 'frases/' + name, data: wavBytes(v.data, v.sr) });
+    man[name] = { k, t: v.t, cat: v.cat || null };
+  });
+  if (n) files.push({ name: 'frases/frases.json', data: new TextEncoder().encode(JSON.stringify(man)) });
+}
+async function importFrases(zip, replace){
+  const r = { added: 0, kept: 0, bad: 0 };
+  const mj = zip.find(z => /(^|\/)frases\/frases\.json$/.test(z.name));
+  if (!mj) return r;
+  let man = {};
+  try { man = JSON.parse(new TextDecoder().decode(mj.data)); } catch(e){ return r; }
+  for (const z of zip.filter(z => /(^|\/)frases\/[^/]+\.wav$/i.test(z.name))){
+    const info = man[z.name.split('/').pop()];
+    if (!info || !info.k){ r.bad++; continue; }
+    if (frases.has(info.k) && !replace){ r.kept++; continue; }
+    try {
+      const m = await decodeMono(new Blob([z.data]));
+      const v = { t: info.t || info.k, cat: info.cat || null, sr: m.sr, data: m.data, at: Date.now() };
+      frases.set(info.k, v); storeIn('frases', 'put', info.k, v); r.added++;
+    } catch(e){ r.bad++; }
+  }
+  return r;
+}
+
 /* ---------- Copia: botones ---------- */
 function fmtMB(b){ return fmt(b / 1048576, 1) + ' MB'; }
 $('bkDown').onclick = () => {
-  if (!clips.size) return status($('bkStatus'), 'Todavía no hay sílabas que guardar.', 'err');
-  const blob = buildBackup(), msg = 'Copia de ' + clips.size + ' sílabas (' + fmtMB(blob.size) + ').';
+  if (!clips.size && !frases.size) return status($('bkStatus'), 'Todavía no hay sílabas que guardar.', 'err');
+  const blob = buildBackup(), msg = 'Copia de ' + clips.size + ' sílabas' + (frases.size ? ' y ' + frases.size + (frases.size === 1 ? ' frase' : ' frases') : '') + ' (' + fmtMB(blob.size) + ').';
   if (claudeDl){
     claudeDl.save({ filename: backupName(), data: blob })
       .then(() => { status($('bkStatus'), msg + ' Guardada.', 'ok'); bkDone(); })
@@ -2069,14 +2344,14 @@ let claudeDl = null;
 if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { claudeDl = d; }).catch(() => {});
 try { if (navigator.canShare && navigator.canShare({ files: [new File([new Uint8Array(1)], 'a.zip', { type: 'application/zip' })] })) $('bkShare').hidden = false; } catch(e){}
 $('bkShare').onclick = async () => {
-  if (!clips.size) return status($('bkStatus'), 'Todavía no hay sílabas que guardar.', 'err');
+  if (!clips.size && !frases.size) return status($('bkStatus'), 'Todavía no hay sílabas que guardar.', 'err');
   const file = new File([buildBackup()], backupName(), { type: 'application/zip' });
   try { await navigator.share({ files: [file], title: 'Mi voz en sílabas' }); status($('bkStatus'), 'Copia enviada.', 'ok'); bkDone(); }
   catch(e){ if (e && e.name !== 'AbortError') status($('bkStatus'), 'No se pudo enviar. Prueba con «Descargar copia».', 'err'); }
 };
 /* Importa una lista de archivos (sueltos o sacados de un .zip). Devuelve el resumen. */
 async function importItems(items, replace){
-  let added = 0, replaced = 0, kept = 0, bad = 0, vers = 0;
+  let added = 0, replaced = 0, kept = 0, bad = 0, vers = 0, frAdded = 0;
   const put = async (name, blob, raw, meta) => {
     const file = name.split('/').pop(), mv = file.match(/^(.*?)~(\d+)(\.[^.]+)$/);
     const k = keyFromName(mv ? mv[1] + mv[3] : file);
@@ -2104,7 +2379,8 @@ async function importItems(items, replace){
       let fichas = {};
       const fj = it.zip.find(z => z.name.split('/').pop() === 'fichas.json');
       if (fj){ try { fichas = JSON.parse(new TextDecoder().decode(fj.data)); } catch(err){} }
-      const wavs = it.zip.filter(z => z !== fj).sort((a, b) => /~\d+\./.test(a.name) - /~\d+\./.test(b.name));
+      const fr = await importFrases(it.zip, replace); frAdded += fr.added; kept += fr.kept; bad += fr.bad;
+      const wavs = it.zip.filter(z => z !== fj && !/(^|\/)frases\//.test(z.name)).sort((a, b) => /~\d+\./.test(a.name) - /~\d+\./.test(b.name));
       for (const z of wavs) await put(z.name, new Blob([z.data]), true, fichas[z.name.split('/').pop()] || null);
     } else await put(it.name, it.blob, false, null);
   }
@@ -2113,9 +2389,10 @@ async function importItems(items, replace){
   if (added) parts.push(added + (added === 1 ? ' nueva' : ' nuevas'));
   if (replaced) parts.push(replaced + (replaced === 1 ? ' sustituida' : ' sustituidas'));
   if (vers) parts.push(vers + (vers === 1 ? ' versión extra' : ' versiones extra'));
+  if (frAdded) parts.push(frAdded + (frAdded === 1 ? ' frase entera' : ' frases enteras'));
   if (kept) parts.push(kept + (kept === 1 ? ' ya la tenías' : ' ya las tenías'));
   if (bad) parts.push(bad + (bad === 1 ? ' archivo no válido' : ' archivos no válidos'));
-  return { parts, ok: added || replaced || vers, bad };
+  return { parts, ok: added || replaced || vers || frAdded, bad };
 }
 $('bkIn').onchange = async e => {
   const files = [...e.target.files]; e.target.value = '';
@@ -2136,13 +2413,13 @@ $('bkIn').onchange = async e => {
 /* ---------- Google Drive ---------- */
 window.MiVozDrive && MiVozDrive.mount({
   name: 'silabas', ext: 'zip', mime: 'application/zip', what: 'tus sílabas',
-  count: () => clips.size,
+  count: () => clips.size + frases.size,
   build: async () => buildBackup(),
   apply: async (blob, mode) => {
     let zip;
     try { zip = await readZip(await blob.arrayBuffer()); } catch(err){ throw MiVozDrive.bad(); }
     if (!zip.some(z => /\.wav$/i.test(z.name))) throw MiVozDrive.bad();
-    if (mode === 'replace'){ clearBank(); stopAll(); }
+    if (mode === 'replace'){ clearBank(); frases.clear(); storeIn('frases', 'clear'); stopAll(); }
     const r = await importItems([{ zip }], mode === 'replace');
     const n = clips.size + ' sílabas';
     return mode === 'replace' ? 'Traído de Drive: ' + n + '.' : 'He juntado lo de Drive con lo de este aparato (' + (r.parts.join(', ') || 'nada nuevo') + ').';
@@ -2154,7 +2431,7 @@ window.addEventListener('resize', () => { drawWave($('wave'), lastWave, { contou
 (async () => {
   idb = await openDB();
   await loadAll();
-  nag = U.reminder({ el: $('bkNag'), page: 'silabas', what: 'sílabas', min: 10, count: () => clips.size, run: () => $('bkDown').click() });
+  nag = U.reminder({ el: $('bkNag'), page: 'silabas', what: 'sílabas', min: 10, count: () => clips.size + frases.size, run: () => $('bkDown').click() });
   const b = bestSentence(); gi = b >= 0 ? b : 0;
   renderAll();
   drawWave($('wave'), null); drawG();
