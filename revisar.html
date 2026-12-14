@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0C7A85">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Revisar transcripciones · Mi Voz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Mesa de revisión: cada audio es una tarjeta, cada frase una fila con ▶, texto editable, ✓ y 🗑 */
+:root{
+  --bg:#EDF0F4; --surface:#FFFFFF; --ink:#1A2130; --muted:#5B6578; --line:#D3D9E3;
+  --accent:#0C7A85; --accent-soft:#D6EEF0; --rec:#D23638; --ok:#2C8A57; --ok-soft:#DDF1E5; --warn:#A8670B; --warn-soft:#FBEBD2;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --bg:#11151D; --surface:#1A202D; --ink:#E5E9F1; --muted:#97A1B5; --line:#2B3345;
+  --accent:#3DC3CB; --accent-soft:#183A40; --rec:#FF5B5D; --ok:#4CC38A; --ok-soft:#173326; --warn:#F2B35B; --warn-soft:#3A2C16; color-scheme:dark } }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-inline:16px;padding-block:28px 120px;display:grid;gap:20px}
+header h1{font:800 clamp(26px,5.5vw,38px)/1.05 var(--display);margin:6px 0 8px;letter-spacing:-.01em}
+header p{margin:0;color:var(--muted);max-width:64ch}
+a.back{font:600 13px var(--body);color:var(--accent);text-decoration:none}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px;min-width:0}
+.label{font:600 11px/1 var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{justify-content:space-between}
+ol.steps{margin:0;padding-left:20px;display:grid;gap:6px}
+button,.btn{font:600 14px/1 var(--body);border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:11px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button:hover:not(:disabled),.btn:hover{border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.btn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.small{padding:7px 12px;font-weight:500;font-size:13px}
+.hidden-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.note{font-size:13px;color:var(--muted);margin:0}
+.check{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:14px}
+.check input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+select{font:500 14px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+
+.bar{height:8px;border-radius:99px;background:var(--bg);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--ok);width:0;transition:width .2s}
+.stat{font:600 13px var(--mono);font-variant-numeric:tabular-nums}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card.done{border-color:var(--ok)}
+.card>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.card>summary::-webkit-details-marker{display:none}
+.card>summary .name{font:600 14px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card>summary .meta{font-size:13px;color:var(--muted);white-space:nowrap}
+.card.done>summary .meta{color:var(--ok);font-weight:600}
+.card .body{border-top:1px solid var(--line);padding:10px 12px 14px;display:grid;gap:6px}
+.card .tools{display:flex;flex-wrap:wrap;gap:8px;padding:2px 2px 6px}
+
+.seg{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:start;padding:6px;border-radius:10px}
+.seg.cur{background:var(--accent-soft)}
+.seg.ok textarea{border-color:var(--ok);background:var(--ok-soft)}
+.seg.del textarea{text-decoration:line-through;opacity:.5}
+.seg .t{font:500 11px var(--mono);color:var(--muted);display:block;text-align:center;margin-top:2px;font-variant-numeric:tabular-nums}
+.seg textarea{width:100%;min-height:42px;resize:none;overflow:hidden;font:500 16px/1.4 var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.ib{width:42px;height:42px;padding:0;justify-content:center;font-size:17px}
+.ib.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.ib.delon{background:var(--rec);border-color:var(--rec);color:#fff}
+.playing{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+.warn{grid-column:2/3;font-size:12px;color:var(--warn);background:var(--warn-soft);border-radius:6px;padding:3px 8px;justify-self:start}
+
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.dock .in{max-width:820px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+kbd{font:600 11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;background:var(--bg)}
+@media (max-width:560px){ .seg{grid-template-columns:auto 1fr auto} .seg .delb{grid-column:3;grid-row:2} .keys{display:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="./">← Volver a Sílabas con Mi Voz</a>
+    <h1>Revisar transcripciones</h1>
+    <p>Escucha cada frase de los audios de WhatsApp y corrige lo que Whisper haya oído mal. Luego descargas los .txt corregidos y los subes a Drive para que el cuaderno de Colab corte bien las sílabas.</p>
+  </header>
+
+  <section class="panel" id="start">
+    <div class="label">1 · Trae los audios y las transcripciones</div>
+    <ol class="steps">
+      <li>En <b>Google Drive</b> (mejor en el ordenador), haz clic derecho en la carpeta <b>Colab Notebooks</b> → <b>Descargar</b>. Drive te baja un <b>.zip</b> con los audios y la carpeta <code>transcripciones</code>.</li>
+      <li>Ábrelo aquí con el botón. No hace falta descomprimirlo.</li>
+    </ol>
+    <div class="row">
+      <label class="btn primary" for="fZip">📦 Abrir el .zip de Drive<input class="hidden-input" type="file" id="fZip" accept=".zip,application/zip" multiple></label>
+      <label class="btn" for="fSueltos">🎧 O elegir audios y .txt sueltos<input class="hidden-input" type="file" id="fSueltos" multiple accept=".txt,.opus,.ogg,.m4a,.mp3,.aac,.wav,.amr,audio/*,text/plain"></label>
+    </div>
+    <p class="note" id="loadMsg" role="status"></p>
+  </section>
+
+  <section class="panel" id="sumPanel" hidden>
+    <div class="row between">
+      <div class="label">2 · Revisa frase a frase</div>
+      <span class="stat" id="sumTxt"></span>
+    </div>
+    <div class="bar"><i id="sumBar"></i></div>
+    <ul class="note" style="margin:0;padding-left:18px;display:grid;gap:3px">
+      <li>▶ reproduce solo esa frase. Corrige el texto para que diga <b>exactamente</b> lo que se oye, con los números en letras.</li>
+      <li>✓ marca la frase como revisada. 🗑 la descarta (si no se entiende, hay ruido o habla otra persona).</li>
+      <li class="keys">En el ordenador: <kbd>Intro</kbd> da la frase por buena y salta a la siguiente, que suena sola · <kbd>Ctrl</kbd>+<kbd>Espacio</kbd> la repite · <kbd>Ctrl</kbd>+<kbd>Supr</kbd> la descarta.</li>
+    </ul>
+    <div class="row">
+      <label class="check"><input type="checkbox" id="optAuto" checked> Reproducir al pasar a una frase</label>
+      <label class="check"><input type="checkbox" id="optHide"> Ocultar audios terminados</label>
+      <label class="check">Velocidad <select id="optRate"><option value="1">normal</option><option value="0.85">0,85×</option><option value="0.7">0,7×</option></select></label>
+      <label class="check">Margen <select id="optPad"><option value="0.15">0,15 s</option><option value="0.4">0,4 s</option><option value="0">sin margen</option></select></label>
+    </div>
+  </section>
+
+  <div id="list" style="display:grid;gap:12px"></div>
+</div>
+
+<div class="dock" id="dock" hidden>
+  <div class="in">
+    <span class="stat" id="dockTxt"></span>
+    <div class="row" style="gap:8px">
+      <button class="small" id="btnNext">⏭ Siguiente sin revisar</button>
+      <button class="primary" id="btnSave">💾 Descargar .txt corregidos</button>
+    </div>
+  </div>
+</div>
+
+<audio id="player" preload="auto"></audio>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const AUDIO_EXT = /\.(opus|ogg|m4a|mp3|aac|wav|amr)$/i;
+const MIME = { opus:'audio/ogg', ogg:'audio/ogg', m4a:'audio/mp4', mp3:'audio/mpeg', aac:'audio/aac', wav:'audio/wav', amr:'audio/amr' };
+const CABECERA = '# Revisa el texto de cada línea: corrige las palabras mal oídas y escribe los números con letras.\n'
+  + '# Si una línea no se entiende o habla otra persona, bórrala entera.\n'
+  + '# No cambies los tiempos entre corchetes.\n';
+const LINEA = /^\[\s*([\d.,]+)\s*-\s*([\d.,]+)\s*\]\s*(.*)$/;
+const KEY = 'mivoz-revisar:';
+const num = s => parseFloat(String(s).replace(',', '.'));
+const fmt = x => x.toFixed(2).replace('.', ',');
+const base = p => p.split('/').pop();
+
+// files: [{name, audioBlob, url, txtName, header, segs:[{s,e,t,orig,ok,del}]}]
+let files = [];
+let cur = null; // {fi, si}
+
+/* ---------- carga ---------- */
+let zipLib = null;
+function loadJSZip(){
+  if (window.JSZip) return Promise.resolve(window.JSZip);
+  if (zipLib) return zipLib;
+  return zipLib = new Promise((ok, ko) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+    s.onload = () => ok(window.JSZip); s.onerror = () => ko(new Error('No se pudo cargar el lector de .zip (¿sin conexión?)'));
+    document.head.appendChild(s);
+  });
+}
+
+async function ingest(entries){ // entries: [{path, blob}] o [{path, text}]
+  const audios = new Map(), txts = new Map();
+  for (const en of entries){
+    const n = base(en.path);
+    if (!n || n.startsWith('._')) continue;
+    if (/\/(resultado|_extraido)\//.test('/' + en.path) && !AUDIO_EXT.test(n)) continue;
+    if (AUDIO_EXT.test(n)){ if (!audios.has(n)) audios.set(n, en); }
+    else if (/\.txt$/i.test(n) && n !== '_chat.txt' && !/^WhatsApp Chat/i.test(n)){
+      const prev = txts.get(n);
+      // si hay dos con el mismo nombre, mejor el de la carpeta transcripciones
+      if (!prev || /transcripciones\//.test(en.path)) txts.set(n, en);
+    }
+  }
+  let added = 0, sinAudio = 0;
+  for (const [tn, en] of txts){
+    const an = tn.replace(/\.txt$/i, '');
+    if (!AUDIO_EXT.test(an)) continue;
+    const text = en.text != null ? en.text : await en.blob.text();
+    const parsed = parseTxt(text);
+    if (!parsed.segs.length) continue;
+    const a = audios.get(an);
+    if (!a) { sinAudio++; continue; }
+    if (files.some(f => f.name === an)) continue;
+    const ext = an.split('.').pop().toLowerCase();
+    const blob = new Blob([a.blob], { type: MIME[ext] || 'audio/ogg' });
+    const f = { name: an, txtName: tn, url: URL.createObjectURL(blob), header: parsed.header, segs: parsed.segs };
+    restore(f);
+    files.push(f); added++;
+  }
+  files.sort((a, b) => a.name.localeCompare(b.name, 'es', { numeric: true }));
+  return { added, sinAudio, audios: audios.size, txts: txts.size };
+}
+
+function parseTxt(text){
+  const header = [], segs = [];
+  for (const raw of text.replace(/^﻿/, '').split(/\r?\n/)){
+    const line = raw.trim();
+    if (!line) continue;
+    if (line.startsWith('#')) { header.push(line); continue; }
+    const m = line.match(LINEA);
+    if (m && m[3].trim()) segs.push({ s: num(m[1]), e: num(m[2]), t: m[3].trim(), orig: m[3].trim(), ok: false, del: false });
+  }
+  return { header: header.length ? header.join('\n') + '\n' : CABECERA, segs };
+}
+
+function restore(f){
+  try {
+    const sv = JSON.parse(localStorage.getItem(KEY + f.name) || 'null');
+    if (!sv || sv.n !== f.segs.length) return;
+    sv.segs.forEach((x, i) => { const g = f.segs[i]; if (g && Math.abs(g.s - x.s) < .01) { g.t = x.t; g.ok = x.ok; g.del = x.del; } });
+  } catch (e) {}
+}
+function persist(f){
+  try { localStorage.setItem(KEY + f.name, JSON.stringify({ n: f.segs.length, segs: f.segs.map(g => ({ s: g.s, t: g.t, ok: g.ok, del: g.del })) })); } catch (e) {}
+}
+
+async function fromZips(list){
+  const JSZip = await loadJSZip();
+  const entries = [];
+  for (const file of list){
+    const z = await JSZip.loadAsync(file);
+    const jobs = [];
+    z.forEach((path, ent) => {
+      if (ent.dir) return;
+      const n = base(path);
+      if (AUDIO_EXT.test(n)) jobs.push(ent.async('blob').then(blob => entries.push({ path, blob })));
+      else if (/\.txt$/i.test(n)) jobs.push(ent.async('string').then(text => entries.push({ path, text })));
+      else if (/\.zip$/i.test(n)) jobs.push(ent.async('blob').then(async b => { // zip dentro del zip (chat exportado)
+        const z2 = await JSZip.loadAsync(b); const j2 = [];
+        z2.forEach((p2, e2) => { if (!e2.dir && AUDIO_EXT.test(base(p2))) j2.push(e2.async('blob').then(blob => entries.push({ path: p2, blob }))); });
+        await Promise.all(j2);
+      }));
+    });
+    await Promise.all(jobs);
+  }
+  return entries;
+}
+
+async function handle(list, isZip){
+  const msg = $('#loadMsg');
+  msg.textContent = '⏳ Leyendo…';
+  try {
+    const entries = isZip ? await fromZips(list) : [...list].map(f => ({ path: f.webkitRelativePath || f.name, blob: f }));
+    const r = await ingest(entries);
+    if (!files.length){
+      msg.textContent = r.txts
+        ? `⚠️ He encontrado ${r.txts} .txt pero ningún audio con el mismo nombre. Asegúrate de que en el .zip van los audios (AUD-…opus) y la carpeta transcripciones.`
+        : '⚠️ No he encontrado transcripciones (.txt). ¿Has ejecutado el Paso 1 del cuaderno de Colab?';
+      return;
+    }
+    msg.textContent = `✅ ${files.length} audios con su transcripción` + (r.sinAudio ? ` · ${r.sinAudio} .txt sin su audio (no se muestran)` : '') + '.';
+    render();
+  } catch (e) {
+    console.error(e); msg.textContent = '❌ ' + (e.message || 'No se pudo leer el archivo');
+  }
+}
+$('#fZip').addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) handle(fs, true); });
+$('#fSueltos').addEventListener('change', e => {
+  const fs = [...e.target.files]; e.target.value = '';
+  const zips = fs.filter(f => /\.zip$/i.test(f.name)), rest = fs.filter(f => !/\.zip$/i.test(f.name));
+  (async () => { if (zips.length) await handle(zips, true); if (rest.length) await handle(rest, false); })();
+});
+
+/* ---------- pintar ---------- */
+const isDone = f => f.segs.every(g => g.ok || g.del);
+function render(){
+  const list = $('#list'); list.innerHTML = '';
+  files.forEach((f, fi) => {
+    const d = document.createElement('details');
+    d.className = 'card'; d.dataset.fi = fi;
+    const sm = document.createElement('summary');
+    sm.innerHTML = `<span class="name"></span><span class="meta"></span>`;
+    sm.querySelector('.name').textContent = f.name;
+    d.appendChild(sm);
+    const body = document.createElement('div'); body.className = 'body';
+    const tools = document.createElement('div'); tools.className = 'tools';
+    tools.innerHTML = `<button class="small" data-act="all">▶ Todo el audio</button><button class="small" data-act="okall">✓ Todas bien</button><button class="small" data-act="reset">↺ Deshacer cambios</button>`;
+    tools.addEventListener('click', ev => {
+      const act = ev.target.closest('button')?.dataset.act; if (!act) return;
+      if (act === 'all') playRange(fi, 0, Infinity, ev.target);
+      if (act === 'okall') { f.segs.forEach(g => { if (!g.del) g.ok = true; }); persist(f); refreshCard(fi); }
+      if (act === 'reset' && confirm('¿Vuelvo a dejar este audio como lo transcribió Whisper?')) {
+        f.segs.forEach(g => { g.t = g.orig; g.ok = false; g.del = false; }); persist(f); refreshCard(fi);
+      }
+    });
+    body.appendChild(tools);
+    f.segs.forEach((g, si) => body.appendChild(segRow(fi, si)));
+    d.appendChild(body);
+    list.appendChild(d);
+    refreshCard(fi);
+  });
+  $('#sumPanel').hidden = false; $('#dock').hidden = false;
+  const first = files.findIndex(f => !isDone(f));
+  if (first >= 0) list.children[first].open = true;
+  summary();
+}
+
+function segRow(fi, si){
+  const g = files[fi].segs[si];
+  const r = document.createElement('div');
+  r.className = 'seg'; r.dataset.fi = fi; r.dataset.si = si;
+  r.innerHTML = `<div><button class="ib playb" title="Escuchar esta frase" aria-label="Escuchar">▶</button><span class="t"></span></div>
+    <textarea rows="1" spellcheck="true" lang="es" enterkeyhint="next" aria-label="Texto de la frase"></textarea>
+    <button class="ib okb" title="Revisada" aria-label="Marcar como revisada">✓</button>
+    <button class="ib delb" title="Descartar esta frase" aria-label="Descartar">🗑</button>
+    <div class="warn" hidden>Hay números: escríbelos con letras</div>`;
+  r.querySelector('.t').textContent = fmt(g.s) + ' s';
+  const ta = r.querySelector('textarea'); ta.value = g.t;
+  r.querySelector('.playb').onclick = e => { setCur(fi, si); playSeg(fi, si, e.currentTarget); };
+  r.querySelector('.okb').onclick = () => { g.ok = !g.ok; if (g.ok) g.del = false; changed(fi, si); };
+  r.querySelector('.delb').onclick = () => { g.del = !g.del; if (g.del) g.ok = false; changed(fi, si); if (g.del) go(fi, si, +1); };
+  ta.addEventListener('input', () => { g.t = ta.value.replace(/\s*\n\s*/g, ' '); grow(ta); paintRow(r, g); persist(files[fi]); });
+  ta.addEventListener('focus', () => { if (!(cur && cur.fi === fi && cur.si === si)) { setCur(fi, si); if ($('#optAuto').checked) playSeg(fi, si, r.querySelector('.playb')); } });
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); g.t = ta.value.trim(); g.ok = true; g.del = false; changed(fi, si); go(fi, si, +1); }
+    else if (e.key === ' ' && e.ctrlKey) { e.preventDefault(); playSeg(fi, si, r.querySelector('.playb')); }
+    else if (e.key === 'Delete' && e.ctrlKey) { e.preventDefault(); g.del = true; g.ok = false; changed(fi, si); go(fi, si, +1); }
+    else if (e.key === 'ArrowDown' && e.altKey) { e.preventDefault(); go(fi, si, +1); }
+    else if (e.key === 'ArrowUp' && e.altKey) { e.preventDefault(); go(fi, si, -1); }
+  });
+  paintRow(r, g);
+  requestAnimationFrame(() => grow(ta));
+  return r;
+}
+function grow(ta){ ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; }
+function paintRow(r, g){
+  r.classList.toggle('ok', g.ok); r.classList.toggle('del', g.del);
+  r.querySelector('.okb').classList.toggle('on', g.ok);
+  r.querySelector('.delb').classList.toggle('delon', g.del);
+  r.querySelector('.warn').hidden = g.del || !/\d/.test(g.t);
+}
+function rowEl(fi, si){ return document.querySelector(`.seg[data-fi="${fi}"][data-si="${si}"]`); }
+function changed(fi, si){ const r = rowEl(fi, si); if (r) paintRow(r, files[fi].segs[si]); persist(files[fi]); refreshCard(fi); }
+
+function refreshCard(fi){
+  const f = files[fi], d = document.querySelector(`.card[data-fi="${fi}"]`); if (!d) return;
+  const n = f.segs.length, rev = f.segs.filter(g => g.ok || g.del).length, del = f.segs.filter(g => g.del).length;
+  const done = rev === n;
+  d.classList.toggle('done', done);
+  const pl = (k, a, b) => `${k} ${k === 1 ? a : b}`;
+  d.querySelector('.meta').textContent = done ? `✓ revisado · ${pl(n - del, 'frase', 'frases')}` + (del ? ` (${pl(del, 'descartada', 'descartadas')})` : '') : `${rev}/${n} frases`;
+  d.hidden = done && $('#optHide').checked && !(cur && cur.fi === fi);
+  summary();
+}
+function summary(){
+  let n = 0, rev = 0, fd = 0;
+  files.forEach(f => { n += f.segs.length; rev += f.segs.filter(g => g.ok || g.del).length; if (isDone(f)) fd++; });
+  const pct = n ? Math.round(rev * 100 / n) : 0;
+  $('#sumTxt').textContent = `${rev}/${n} frases · ${fd}/${files.length} audios`;
+  $('#sumBar').style.width = pct + '%';
+  $('#dockTxt').textContent = `${pct} % revisado`;
+}
+
+function setCur(fi, si){
+  document.querySelectorAll('.seg.cur').forEach(x => x.classList.remove('cur'));
+  cur = { fi, si };
+  const r = rowEl(fi, si); if (r) r.classList.add('cur');
+}
+function go(fi, si, dir){
+  let f2 = fi, s2 = si + dir;
+  while (f2 >= 0 && f2 < files.length){
+    if (s2 >= 0 && s2 < files[f2].segs.length) break;
+    f2 += dir; if (f2 < 0 || f2 >= files.length) return; s2 = dir > 0 ? 0 : files[f2].segs.length - 1;
+  }
+  focusSeg(f2, s2);
+}
+function focusSeg(fi, si){
+  const card = document.querySelector(`.card[data-fi="${fi}"]`);
+  if (card) { card.hidden = false; card.open = true; }
+  const r = rowEl(fi, si); if (!r) return;
+  r.querySelector('textarea').focus();
+  r.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+$('#btnNext').onclick = () => {
+  for (let fi = 0; fi < files.length; fi++){
+    const si = files[fi].segs.findIndex(g => !g.ok && !g.del);
+    if (si >= 0) return focusSeg(fi, si);
+  }
+  alert('🎉 ¡Ya están todas revisadas! Ahora pulsa «Descargar .txt corregidos».');
+};
+$('#optHide').onchange = () => files.forEach((f, i) => refreshCard(i));
+
+/* ---------- reproducir ---------- */
+const player = $('#player');
+let stopAt = Infinity, playingBtn = null, raf = 0;
+function playSeg(fi, si, btn){ const g = files[fi].segs[si]; const pad = num($('#optPad').value); playRange(fi, Math.max(0, g.s - pad), g.e + pad, btn); }
+function playRange(fi, from, to, btn){
+  if (playingBtn === btn && !player.paused) { stop(); return; }
+  stop();
+  const url = files[fi].url;
+  const start = () => {
+    player.playbackRate = num($('#optRate').value);
+    try { player.currentTime = from; } catch (e) {}
+    stopAt = to; playingBtn = btn; if (btn) { btn.classList.add('playing'); btn.textContent = '⏸'; }
+    player.play().catch(err => { console.error(err); stop(); $('#loadMsg').textContent = '❌ Este navegador no reproduce este audio. Prueba con Chrome.'; });
+    tick();
+  };
+  if (player.dataset.url !== url) { player.dataset.url = url; player.src = url; player.addEventListener('loadedmetadata', start, { once: true }); player.load(); }
+  else start();
+}
+function tick(){ cancelAnimationFrame(raf); raf = requestAnimationFrame(function loop(){ if (player.paused) return stop(); if (player.currentTime >= stopAt) { player.pause(); return stop(); } raf = requestAnimationFrame(loop); }); }
+function stop(){
+  cancelAnimationFrame(raf); if (!player.paused) player.pause();
+  if (playingBtn) { playingBtn.classList.remove('playing'); playingBtn.textContent = playingBtn.dataset.act === 'all' ? '▶ Todo el audio' : '▶'; }
+  playingBtn = null;
+}
+player.addEventListener('ended', stop);
+
+/* ---------- guardar ---------- */
+function toTxt(f){
+  return f.header + f.segs.filter(g => !g.del && g.t.trim()).map(g => `[${fmt(g.s)} - ${fmt(g.e)}] ${g.t.trim()}`).join('\n') + '\n';
+}
+$('#btnSave').onclick = async () => {
+  const pend = files.reduce((a, f) => a + f.segs.filter(g => !g.ok && !g.del).length, 0);
+  if (pend && !confirm(`Quedan ${pend} frases sin marcar. Se guardan tal como están ahora. ¿Descargo igualmente?`)) return;
+  try {
+    const JSZip = await loadJSZip();
+    const z = new JSZip();
+    files.forEach(f => z.file(f.txtName, toTxt(f)));
+    const blob = await z.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'transcripciones-corregidas.zip';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    $('#loadMsg').innerHTML = '💾 Descargado <b>transcripciones-corregidas.zip</b>. Descomprímelo y arrastra los .txt a Drive → <b>Colab Notebooks → transcripciones</b>; cuando Drive pregunte, elige <b>Sustituir los archivos</b>. Después ejecuta el <b>Paso 2</b> en Colab.';
+    $('#start').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) { alert('No se pudo crear el .zip: ' + e.message); }
+};
+window.addEventListener('beforeunload', () => files.forEach(persist));
+
+// pruebas
+window.__rev = { files: () => files, toTxt, parseTxt, ingest, render };
+})();
+</script>
+</body>
+</html>
