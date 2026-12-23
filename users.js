@@ -27,7 +27,7 @@
   function rename(id, name){ const l = list(), u = l.find(x => x.id === id); if (u){ u.name = name; saveList(l); } }
   function remove(id){
     if (id === MAIN) return;
-    ['silabas-con-mi-voz', 'ingles-en-voz-alta', 'metodo-campayo'].forEach(b => { try { indexedDB.deleteDatabase(dbName(b, id)); } catch(e){} });
+    ['silabas-con-mi-voz', 'ingles-en-voz-alta', 'metodo-campayo', 'curso-mi-voz'].forEach(b => { try { indexedDB.deleteDatabase(dbName(b, id)); } catch(e){} });
     try { Object.keys(localStorage).filter(k => k.endsWith('@' + id)).forEach(k => LS.del(k)); } catch(e){}
     saveList(list().filter(u => u.id !== id));
   }
