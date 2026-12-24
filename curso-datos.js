@@ -898,5 +898,549 @@ window.CURSO = [
     ["Ayer estuve enfermo.","I was ill yesterday."],
     ["Tuve un problema con el coche.","I had a problem with the car."],
     ["Le llamaré mañana.","I will call you tomorrow."]
+  ] },
+{ dia: 26, leccion: 6, tema: "En la oficina", titulo: "Good morning, boss",
+  palabras: [
+    ["office","ófis","oficina","The office is closed.","La oficina está cerrada.","Es «oficina» cortada por la mitad con unas tijeras."],
+    ["desk","desk","escritorio","It's on my desk.","Está en mi escritorio.","Descalzo, bailas encima del escritorio."],
+    ["computer","kompiú:ta","ordenador","The computer is old.","El ordenador es viejo.","El ordenador computa ovejas para dormirse."],
+    ["job","yob","empleo","I like my job.","Me gusta mi empleo.","El santo Job busca empleo con mucha paciencia."],
+    ["message","mésich","mensaje","I have a message for you.","Tengo un mensaje para usted.","Una mesa con patas te trae el mensaje corriendo."],
+    ["meeting","mí:tin","reunión","He's in a meeting.","Está en una reunión.","Un mitin de pingüinos: esa es tu reunión del lunes."],
+    ["team","ti:m","equipo","My team is very good.","Mi equipo es muy bueno.","Todo el equipo se pelea por el timón."],
+    ["start","sta:t","empezar","I start at eight.","Empiezo a las ocho.","Al empezar, una estatua sale corriendo."],
+    ["finish","fínish","terminar","We finish at five.","Terminamos a las cinco.","Al terminar te pagan el finiquito en monedas de chocolate."],
+    ["busy","bísi","ocupado","I'm very busy today.","Hoy estoy muy ocupado.","Tan ocupado que comes, duermes y te duchas en la bici."]
+  ],
+  dialogo: [
+    ["Leo","Good morning, boss!","¡Buenos días, jefe!"],
+    ["Bob","Good morning, Leo. This is my new office, and this is my desk.","Buenos días, Leo. Esta es mi nueva oficina y este es mi escritorio."],
+    ["Leo","Where is your computer?","¿Dónde está tu ordenador?"],
+    ["Bob","I am a computer, Leo.","Yo soy un ordenador, Leo."],
+    ["Leo","That's true. When do we start?","Es verdad. ¿Cuándo empezamos?"],
+    ["Bob","Now. We have a meeting with the team.","Ahora. Tenemos una reunión con el equipo."],
+    ["Leo","What team? There's only you, me and Tiger.","¿Qué equipo? Solo estamos tú, yo y Tiger."],
+    ["Bob","Tiger can't come. He's very busy.","Tiger no puede venir. Está muy ocupado."],
+    ["Leo","He's sleeping! And what is my job today?","¡Está durmiendo! ¿Y cuál es mi trabajo hoy?"],
+    ["Bob","There's a message for you on my desk.","Hay un mensaje para ti en mi escritorio."],
+    ["Leo","It says: \"Coffee, please\".","Dice: «Café, por favor»."],
+    ["Bob","And when you finish, clean the van. Thank you, Leo!","Y cuando termines, limpia la furgoneta. ¡Gracias, Leo!"]
+  ],
+  notas: [
+    "*job* es el empleo y se puede contar: «a *job*». *work* es el trabajo en general y no se cuenta.",
+    "*There's* con una lista se usa mucho al hablar: «*there's* only you, me and Tiger».",
+    "*when you finish* es «cuando termines»: en inglés va en presente, sin «will»."
+  ],
+  ejercicio: [
+    ["Estoy ocupado, tengo una reunión.","I'm busy, I have a meeting."],
+    ["¿A qué hora empieza usted?","What time do you start?"],
+    ["Hay un mensaje en el ordenador.","There's a message on the computer."]
+  ] },
+{ dia: 27, leccion: 6, tema: "El menú del día", titulo: "Breakfast for Mr Brown",
+  palabras: [
+    ["breakfast","brékfast","desayuno","Breakfast is at eight.","El desayuno es a las ocho.","Un desayuno tan breve que solo hueles la tostada."],
+    ["lunch","lanch","almuerzo","I have lunch at two.","Almuerzo a las dos.","Te traen el almuerzo en lancha."],
+    ["dinner","dína","cena","Dinner is at nine.","La cena es a las nueve.","Un dinosaurio se sienta a tu cena."],
+    ["milk","milk","leche","Is there any milk?","¿Hay leche?","Mil vacas con corbata te sirven la leche."],
+    ["egg","eg","huevo","I want two eggs.","Quiero dos huevos.","Un egipcio construye una pirámide: huevo sobre huevo."],
+    ["meat","mi:t","carne","I don't eat meat.","No como carne.","El mítico filete de carne que nadie ha visto jamás."],
+    ["fish","fish","pescado","This parcel is fish.","Este paquete es pescado.","Un pescado juega al parchís y mueve ficha."],
+    ["fruit","fru:t","fruta","I eat fruit every day.","Como fruta todos los días.","Es «fruta» sin la «a» y con la «u» muy larga."],
+    ["apple","ápol","manzana","I have an apple in my bag.","Tengo una manzana en la bolsa.","El dios Apolo muerde una manzana de oro."],
+    ["sugar","shúga","azúcar","Coffee with sugar, please.","Café con azúcar, por favor.","Un chucho construye un castillo de azúcar."]
+  ],
+  dialogo: [
+    ["Mr Brown","Leo! Where is my coffee? And my breakfast?","¡Leo! ¿Dónde está mi café? ¿Y mi desayuno?"],
+    ["Leo","I'm coming! Coffee with milk and sugar.","¡Ya voy! Café con leche y azúcar."],
+    ["Mr Brown","And two eggs, please.","Y dos huevos, por favor."],
+    ["Bob","I can make lunch and dinner too.","También puedo hacer el almuerzo y la cena."],
+    ["Mr Brown","Can you? What can you make?","¿Ah, sí? ¿Qué sabes hacer?"],
+    ["Bob","Meat with fruit. Fish with sugar.","Carne con fruta. Pescado con azúcar."],
+    ["Mr Brown","Fish with sugar?!","¡¿Pescado con azúcar?!"],
+    ["Bob","I read it in a book.","Lo leí en un libro."],
+    ["Leo","Bob, was it a book for people?","Bob, ¿era un libro para personas?"],
+    ["Bob","No. It was a book for cats.","No. Era un libro para gatos."],
+    ["Mr Brown","Leo, give me an apple, please. Only an apple.","Leo, dame una manzana, por favor. Solo una manzana."]
+  ],
+  notas: [
+    "Las comidas van sin artículo: «I have *lunch* at two», no «the lunch».",
+    "*an* sustituye a «a» delante de vocal: «*an* apple», «*an* egg».",
+    "*have* también es «tomar»: «*have* breakfast», desayunar; «*have* a coffee», tomar un café."
+  ],
+  ejercicio: [
+    ["Desayuno a las siete.","I have breakfast at seven."],
+    ["¿Quiere leche con el café?","Do you want milk with your coffee?"],
+    ["No como pescado.","I don't eat fish."]
+  ] },
+{ dia: 28, leccion: 6, tema: "Verbos para todo", titulo: "A pen for Mr King",
+  palabras: [
+    ["make","meik","hacer","I can make a coffee.","Puedo hacer un café.","Te toca hacer el maquillaje a una vaca."],
+    ["get","get","conseguir, recibir","I get a lot of messages.","Recibo muchos mensajes.","Para conseguir pan coges un jet privado."],
+    ["use","iu:s","usar","Can I use the lift?","¿Puedo usar el ascensor?","Es «usar» con una «i» de regalo delante."],
+    ["try","trai","intentar","Try again, please.","Inténtelo otra vez, por favor.","¿Vas a intentar volar? Pues traes las alas de cartón."],
+    ["keep","ki:p","guardar, quedarse","You can keep the box.","Puede quedarse la caja.","Quique empieza a guardar calcetines en la nevera."],
+    ["show","shou","enseñar","Show me the label, please.","Enséñeme la etiqueta, por favor.","Montas un show para enseñar tus calcetines."],
+    ["tell","tel","contar, decir","Tell me your name, please.","Dígame su nombre, por favor.","Se abre el telón y alguien va a contar un secreto."],
+    ["meet","mi:t","conocer, quedar","Nice to meet you!","¡Encantado de conocerle!","Por fin vas a conocer a un mito: el unicornio."],
+    ["change","cheinch","cambiar","Can I change the day?","¿Puedo cambiar el día?","Quieres cambiar tu coche por chinchetas."],
+    ["look","luk","mirar","Look at the number.","Mire el número.","Lucas no deja de mirar una hormiga con telescopio."]
+  ],
+  dialogo: [
+    ["Bob","Good morning! Nice to meet you. I'm the boss.","¡Buenos días! Encantado de conocerle. Soy el jefe."],
+    ["Mr King","You're a robot. Show me your card, please.","Usted es un robot. Enséñeme su tarjeta, por favor."],
+    ["Bob","I don't have a card. Look at my coat: it says \"Boss\".","No tengo tarjeta. Mire mi abrigo: pone «Jefe»."],
+    ["Mr King","OK… Where is my parcel?","Vale… ¿Dónde está mi paquete?"],
+    ["Leo","Here. Can you tell me your name?","Aquí. ¿Me puede decir su nombre?"],
+    ["Mr King","King. But this address is old. I want to change it.","King. Pero esta dirección es vieja. Quiero cambiarla."],
+    ["Leo","No problem. Use this pen and write the new one here.","No hay problema. Use este boli y escriba aquí la nueva."],
+    ["Mr King","It's a very nice pen. Can I keep it?","Es un boli muy bonito. ¿Me lo puedo quedar?"],
+    ["Bob","No. But you can make one at home.","No. Pero puede hacerse uno en casa."],
+    ["Leo","Bob! Try to be nice.","¡Bob! Intenta ser simpático."],
+    ["Bob","Sorry. Where can I get a pen for this man?","Perdón. ¿Dónde puedo conseguir un boli para este señor?"]
+  ],
+  notas: [
+    "*tell* lleva detrás a quién: «*tell me* your name». Con *say* no hace falta: «*say* your name».",
+    "«Hacer» casi siempre es *make* si creas algo (un café) y *do* si es una tarea.",
+    "*get* es un comodín: conseguir, recibir, llegar… La frase te dice cuál es."
+  ],
+  ejercicio: [
+    ["Encantado de conocerle.","Nice to meet you."],
+    ["¿Me puede enseñar su tarjeta?","Can you show me your card?"],
+    ["Inténtelo otra vez mañana.","Try again tomorrow."]
+  ] },
+{ dia: 29, leccion: 6, tema: "Los días de la semana", titulo: "Leo wants a holiday",
+  palabras: [
+    ["Monday","mándei","lunes","See you on Monday.","Hasta el lunes.","El lunes, el despertador te manda a la mina."],
+    ["Tuesday","tiú:sdei","martes","The parcel comes on Tuesday.","El paquete llega el martes.","El martes, tus zapatos se van de casa sin ti."],
+    ["Wednesday","uénsdei","miércoles","I can come on Wednesday.","Puedo venir el miércoles.","El miércoles, hasta los gatos son buenos."],
+    ["Thursday","zé:sdei","jueves","The shop is closed on Thursday.","La tienda cierra el jueves.","El jueves llenas un cesto de calcetines que cantan."],
+    ["Friday","fráidei","viernes","See you on Friday!","¡Hasta el viernes!","El viernes, un fraile lo da todo en la discoteca."],
+    ["Saturday","sátadei","sábado","I work on Saturday.","Trabajo el sábado.","El sábado saltas en la cama hasta tocar el techo."],
+    ["Sunday","sándei","domingo","I never work on Sunday.","Nunca trabajo el domingo.","El domingo, sandía gigante para todos."],
+    ["weekend","uikénd","fin de semana","Have a nice weekend!","¡Buen fin de semana!","Pasas el fin de semana remando con un vikingo."],
+    ["holiday","hólidei","vacaciones","My boss is on holiday.","Mi jefe está de vacaciones.","«¡Hola, sol!», gritas el primer día de vacaciones."],
+    ["birthday","bé:zdei","cumpleaños","Happy birthday!","¡Feliz cumpleaños!","Te dan mil besos por tu cumpleaños."]
+  ],
+  dialogo: [
+    ["Leo","Boss, I need a holiday.","Jefe, necesito vacaciones."],
+    ["Bob","Let's look at the week. On Monday we have fifty parcels.","Vamos a mirar la semana. El lunes tenemos cincuenta paquetes."],
+    ["Leo","And on Tuesday?","¿Y el martes?"],
+    ["Bob","On Tuesday, the airport. On Wednesday, the hospital.","El martes, el aeropuerto. El miércoles, el hospital."],
+    ["Leo","What about Thursday?","¿Y el jueves?"],
+    ["Bob","A meeting with Tiger.","Una reunión con Tiger."],
+    ["Leo","And on Friday?","¿Y el viernes?"],
+    ["Bob","On Friday we clean the van.","El viernes limpiamos la furgoneta."],
+    ["Leo","Then I want the weekend: Saturday and Sunday.","Entonces quiero el fin de semana: sábado y domingo."],
+    ["Bob","No, no! Sunday is my birthday!","¡No, no! ¡El domingo es mi cumpleaños!"],
+    ["Leo","Your birthday? How old are you?","¿Tu cumpleaños? ¿Cuántos años tienes?"],
+    ["Bob","One! And I want a big cake and two hundred people.","¡Uno! Y quiero una tarta grande y doscientas personas."]
+  ],
+  notas: [
+    "Los días llevan *on* y mayúscula: «*on* Monday». «Los lunes» es «on Mondays».",
+    "La edad se dice con «to be»: «How old *are* you?», «I *am* forty».",
+    "*What about…?* es «¿y…?» o «¿qué tal…?»: «*What about* Thursday?»."
+  ],
+  ejercicio: [
+    ["¿Puede venir el miércoles?","Can you come on Wednesday?"],
+    ["Mi cumpleaños es el sábado.","My birthday is on Saturday."],
+    ["No trabajo el fin de semana.","I don't work at the weekend."]
+  ] },
+{ dia: 30, leccion: 6, tema: "Cuánto hay", titulo: "Bob's cake",
+  palabras: [
+    ["some","sam","algo de, unos","I need some help.","Necesito algo de ayuda.","Un samurái llama a tu puerta y te pide algo de sal."],
+    ["any","éni","algún, ningún","Do you have any questions?","¿Tiene alguna pregunta?","¿Tiene algún enigma más la esfinge?"],
+    ["all","o:l","todo","That's all.","Eso es todo.","«¡Olé!», grita todo el autobús."],
+    ["more","mo:","más","Can you give me more time?","¿Me puede dar más tiempo?","Comes moras y más moras hasta quedarte lila."],
+    ["less","les","menos","Less sugar, please.","Menos azúcar, por favor.","Con menos lesiones, tu abuela jugaría la final."],
+    ["enough","ináf","suficiente","That's enough, thank you.","Es suficiente, gracias.","¡Ya es suficiente! El vecino de la trompeta es inaguantable."],
+    ["half","ha:f","mitad","Half the boxes are empty.","La mitad de las cajas están vacías.","Con esas gafas solo ves la mitad del mundo."],
+    ["another","anáda","otro","Can I have another bag?","¿Me da otra bolsa?","Otro pato más que nada en tu sopa."],
+    ["few","fiu:","pocos","There are few people here.","Hay pocas personas aquí.","Somos tan pocos que el viento silba: «¡fiu, fiu!»."],
+    ["both","bouz","ambos","Both boxes are for you.","Ambas cajas son para usted.","Ambos, el perro y su dueño, llevan bozal."]
+  ],
+  dialogo: [
+    ["Leo","Is the cake big enough, Bob?","¿La tarta es lo bastante grande, Bob?"],
+    ["Bob","No. I want more chocolate.","No. Quiero más chocolate."],
+    ["Leo","There's some chocolate in the kitchen.","Hay algo de chocolate en la cocina."],
+    ["Bob","I can't find any. Did Tiger eat it?","No encuentro nada. ¿Se lo ha comido Tiger?"],
+    ["Leo","No, Tiger only likes fish.","No, a Tiger solo le gusta el pescado."],
+    ["Bob","Leo, look! Half the cake is missing!","¡Leo, mira! ¡Falta la mitad de la tarta!"],
+    ["Leo","Half? We had two cakes!","¿La mitad? ¡Teníamos dos tartas!"],
+    ["Bob","Both are small now.","Ahora ambas son pequeñas."],
+    ["Mrs Brown","Hello! All your friends are here!","¡Hola! ¡Todos vuestros amigos están aquí!"],
+    ["Bob","Oh no! There's less cake now. Very few people can eat.","¡Oh, no! Ahora hay menos tarta. Muy pocas personas pueden comer."],
+    ["Mr Brown","Very good cakes, Bob! Can I have another?","¡Muy buenas tartas, Bob! ¿Me das otra?"]
+  ],
+  notas: [
+    "*some* va en las frases afirmativas y *any*, en las preguntas y negaciones: «there's *some*», «there isn't *any*».",
+    "*enough* va detrás del adjetivo: «big *enough*», lo bastante grande.",
+    "*few* es para lo que se cuenta («few people») y *little*, para lo que no («little time»)."
+  ],
+  ejercicio: [
+    ["¿Tiene alguna caja para mí?","Do you have any boxes for me?"],
+    ["Necesito más tiempo.","I need more time."],
+    ["Ambas puertas están abiertas.","Both doors are open."]
+  ] },
+{ dia: 31, leccion: 7, tema: "Colores y formas", titulo: "A dog in a coat",
+  palabras: [
+    ["red","red","rojo","Stop at the red light.","Pare en el semáforo en rojo.","Pescas un tomate rojo con una red."],
+    ["blue","blu:","azul","The blue door, please.","La puerta azul, por favor.","Tu blusa azul se escapa volando por el cielo."],
+    ["green","gri:n","verde","My house has a green door.","Mi casa tiene la puerta verde.","Un grillo verde toca el violín."],
+    ["yellow","iélou","amarillo","The yellow van is new.","La furgoneta amarilla es nueva.","Un yelmo amarillo lleno de limones."],
+    ["brown","braun","marrón","The brown box is for you.","La caja marrón es para usted.","«¡Bravo!», y un oso marrón te aplaude."],
+    ["long","long","largo","It's a long street.","Es una calle larga.","El camino más largo del mundo es una longaniza."],
+    ["short","sho:t","corto","It's a short message.","Es un mensaje corto.","Un short tan corto que parece un cinturón."],
+    ["tall","to:l","alto","He's very tall.","Es muy alto.","Eres tan alto que te das con el toldo de cada tienda."],
+    ["round","raund","redondo","It's a round table.","Es una mesa redonda.","Un boxeador redondo sale rodando en el primer round."],
+    ["dark","da:k","oscuro","It's dark at six.","A las seis ya está oscuro.","En un cuarto oscuro lanzas un dardo y te das en el pie."]
+  ],
+  dialogo: [
+    ["Mrs Green","Hello, Leo. Is my parcel the red one?","Hola, Leo. ¿Mi paquete es el rojo?"],
+    ["Bob","No, the green one! Green for Mrs Green, and brown for Mrs Brown.","¡No, el verde! Verde para la señora Green y marrón para la señora Brown."],
+    ["Mrs Green","That's easy! And who gets the blue one?","¡Qué fácil! ¿Y para quién es el azul?"],
+    ["Bob","The tall man in the yellow house.","Para el hombre alto de la casa amarilla."],
+    ["Leo","It's dark, Bob. That house is white.","Está oscuro, Bob. Esa casa es blanca."],
+    ["Bob","And is the man tall?","¿Y el hombre es alto?"],
+    ["Leo","No, he's short, and he has a long coat.","No, es bajo y lleva un abrigo largo."],
+    ["Bob","Leo… that isn't a man. That's a dog.","Leo… eso no es un hombre. Es un perro."],
+    ["Leo","A dog with a coat?","¿Un perro con abrigo?"],
+    ["Bob","Yes, and he's very round. I think he likes food.","Sí, y está muy redondo. Creo que le gusta la comida."]
+  ],
+  notas: [
+    "*the red one* es «el rojo». El inglés necesita ese *one* donde el español deja un hueco.",
+    "*tall* es «alto» para personas y edificios; *short*, «bajo» o «corto».",
+    "En inglés, los apellidos pueden ser colores: Mr Brown, Mrs Green… y no se traducen."
+  ],
+  ejercicio: [
+    ["Mi caja es la roja.","My box is the red one."],
+    ["Es un edificio alto y blanco.","It's a tall white building."],
+    ["La calle es larga y oscura.","The street is long and dark."]
+  ] },
+{ dia: 32, leccion: 7, tema: "Dónde está, segunda parte", titulo: "Where is Tiger?",
+  palabras: [
+    ["inside","insáid","dentro","The key is inside.","La llave está dentro.","Un insecto con pijama vive dentro de tu zapato."],
+    ["outside","autsáid","fuera","Wait outside, please.","Espere fuera, por favor.","Un auto se queda fuera, llorando bajo la lluvia."],
+    ["above","abáv","por encima","The flat above is empty.","El piso de encima está vacío.","Un abanico gigante vuela por encima de la ciudad."],
+    ["under","ánda","debajo","The cat is under the table.","El gato está debajo de la mesa.","Un topo con linterna anda por debajo de tu cama."],
+    ["between","bituí:n","entre","It's between the shop and the church.","Está entre la tienda y la iglesia.","Un beduino se queda atascado entre dos camellos."],
+    ["across","akrós","al otro lado","The shop is across the street.","La tienda está al otro lado de la calle.","Un acróbata pasa al otro lado de la calle por un cable."],
+    ["through","zru:","a través de","Go through the gate.","Pase por el portón.","A través de la pared, un fantasma te hace el crucigrama."],
+    ["around","aráund","alrededor","There's a garden around the house.","Hay un jardín alrededor de la casa.","Una araña baila alrededor de la lámpara."],
+    ["front","frant","parte de delante","My name is on the front.","Mi nombre está en la parte de delante.","En la parte de delante va un francés con una baguette por volante."],
+    ["middle","mídol","medio","It's in the middle of the road.","Está en medio de la carretera.","Un sastre mide el medio exacto de la carretera."]
+  ],
+  dialogo: [
+    ["Leo","Bob, I can't find Tiger. Is he inside the van?","Bob, no encuentro a Tiger. ¿Está dentro de la furgoneta?"],
+    ["Bob","No. He isn't under it, and he isn't in front of it.","No. No está debajo ni está delante."],
+    ["Leo","Look around the house.","Mira alrededor de la casa."],
+    ["Bob","There's a tree in the middle of the garden, but no cat.","Hay un árbol en medio del jardín, pero ningún gato."],
+    ["Leo","And outside, in the street?","¿Y fuera, en la calle?"],
+    ["Bob","I can see something between two cars.","Veo algo entre dos coches."],
+    ["Leo","Is it Tiger?","¿Es Tiger?"],
+    ["Bob","No, it's the dog with the coat. He's going across the road.","No, es el perro del abrigo. Está cruzando la carretera."],
+    ["Leo","Look up, Bob! Above the door!","¡Mira arriba, Bob! ¡Encima de la puerta!"],
+    ["Bob","It's Tiger! He went through the window.","¡Es Tiger! Ha salido por la ventana."],
+    ["Leo","Why is he up there?","¿Por qué está ahí arriba?"],
+    ["Bob","He's waiting for the dog. Oh no…","Está esperando al perro. Oh, no…"]
+  ],
+  notas: [
+    "*in front of* es «delante de»: siempre las tres palabras juntas.",
+    "*across* es cruzar algo plano (una calle) y *through*, pasar por dentro (un portón, una ventana).",
+    "*above* es más alto sin tocar; *on* es encima y tocando."
+  ],
+  ejercicio: [
+    ["El gato está debajo de la cama.","The cat is under the bed."],
+    ["Hay un coche delante de la puerta.","There's a car in front of the door."],
+    ["El colegio está entre el puente y la iglesia.","The school is between the bridge and the church."]
+  ] },
+{ dia: 33, leccion: 7, tema: "El móvil y la pantalla", titulo: "No battery",
+  palabras: [
+    ["code","koud","código","What's the door code?","¿Cuál es el código de la puerta?","Llevas el código secreto escrito en el codo."],
+    ["number","námba","número","What number is it?","¿Qué número es?","Bailas la bamba con un número en la espalda."],
+    ["button","báton","botón","Push the button.","Pulse el botón.","Es casi «botón», pero con la fuerza en «ba»."],
+    ["screen","skri:n","pantalla","Sign on the screen, please.","Firme en la pantalla, por favor.","Escribes en la pantalla con un pepinillo."],
+    ["photo","fóutou","foto","Can I take a photo of the parcel?","¿Puedo hacer una foto del paquete?","Es «foto» dicho con la boca muy redonda."],
+    ["battery","bátari","batería","My battery is empty.","Me he quedado sin batería.","Es «batería», pero con la fuerza en «ba»."],
+    ["website","uébsait","página web","It's on the website.","Está en la página web.","Es la web y su sitio, todo junto."],
+    ["search","se:ch","buscar","I can search for the address.","Puedo buscar la dirección.","Vas a buscar por el metro a un cerdo con chistera."],
+    ["charge","cha:ch","cargar (la batería)","I need to charge my phone.","Tengo que cargar el móvil.","Para cargar el móvil, pedalea una rana de la charca."],
+    ["language","lángüich","idioma","English is a nice language.","El inglés es un idioma bonito.","Una langosta habla siete idiomas; el idioma ocho, con las pinzas."]
+  ],
+  dialogo: [
+    ["Leo","Bob, what's the door code?","Bob, ¿cuál es el código de la puerta?"],
+    ["Bob","One moment. I can search for it on the website.","Un momento. Lo puedo buscar en la página web."],
+    ["Leo","And?","¿Y?"],
+    ["Bob","The number is four, three, two…","El número es cuatro, tres, dos…"],
+    ["Leo","Two… and what? Bob? Bob!","Dos… ¿y qué más? ¿Bob? ¡Bob!"],
+    ["Bob","My battery… is… empty…","Mi batería… está… vacía…"],
+    ["Leo","Oh no! Where do I charge you?","¡Oh, no! ¿Dónde te cargo?"],
+    ["Bob","Push… the red… button…","Pulsa… el botón… rojo…"],
+    ["Leo","OK! There's a message on your screen. But it's in another language!","¡Vale! Hay un mensaje en tu pantalla. ¡Pero está en otro idioma!"],
+    ["Bob","Take… a photo…","Haz… una foto…"],
+    ["Leo","It says: \"Hello, I'm a chicken\". Bob!","Dice: «Hola, soy un pollo». ¡Bob!"]
+  ],
+  notas: [
+    "Las fotos se «toman»: «*take* a photo», no «make».",
+    "*search for* lleva «for» cuando dices qué buscas: «*search for* the address».",
+    "*push* the button es «pulsar el botón». También se dice «press»."
+  ],
+  ejercicio: [
+    ["¿Puede firmar en la pantalla?","Can you sign on the screen?"],
+    ["No tengo batería.","My battery is empty."],
+    ["¿Cuál es el código del portón?","What's the gate code?"]
+  ] },
+{ dia: 34, leccion: 7, tema: "Moverse", titulo: "Bob drives the van",
+  palabras: [
+    ["walk","uo:k","andar","I walk to work.","Voy andando al trabajo.","Te toca andar con un wok en cada pie."],
+    ["run","ran","correr","Don't run on the stairs.","No corra por las escaleras.","Una rana con dorsal te gana al correr."],
+    ["drive","draiv","conducir","I drive a white van.","Conduzco una furgoneta blanca.","Al conducir, haces un drive de tenis por la ventanilla."],
+    ["fly","flai","volar","I don't like to fly.","No me gusta volar.","Un flan echa a volar desde tu plato."],
+    ["sit","sit","sentarse","Sit here, please.","Siéntese aquí, por favor.","Al sentarse, el rey aplasta un cítrico gigante."],
+    ["stand","stand","estar de pie","I stand all day at work.","En el trabajo estoy de pie todo el día.","En el stand de la feria toca estar de pie doce horas."],
+    ["fall","fo:l","caerse","Don't fall!","¡No se caiga!","Al caerse, un folio hace más ruido que un piano."],
+    ["jump","yamp","saltar","The dog can jump the wall.","El perro puede saltar la pared.","Un jamón se pone a saltar a la comba."],
+    ["climb","klaim","trepar","I can't climb the wall.","No puedo trepar la pared.","Para trepar al cielo te agarras a un clavo."],
+    ["arrive","aráiv","llegar","The train arrives at ten.","El tren llega a las diez.","Al llegar arriba, te ponen un sombrero de nieve."]
+  ],
+  dialogo: [
+    ["Bob","Leo, today I want to drive.","Leo, hoy quiero conducir yo."],
+    ["Leo","No, Bob. You can sit next to me.","No, Bob. Puedes sentarte a mi lado."],
+    ["Bob","But I'm the boss!","¡Pero soy el jefe!"],
+    ["Leo","OK, but only to the corner.","Vale, pero solo hasta la esquina."],
+    ["Bob","Look! I can drive and stand!","¡Mira! ¡Puedo conducir de pie!"],
+    ["Leo","Bob, stop! There's a wall!","¡Bob, para! ¡Hay una pared!"],
+    ["Bob","Can the van climb it?","¿La furgoneta puede treparla?"],
+    ["Leo","No! And it can't jump or fly!","¡No! ¡Y no puede saltar ni volar!"],
+    ["Bob","Oh. Then we have a problem.","Ah. Entonces tenemos un problema."],
+    ["Leo","The van is going to fall! Run, Bob! Run!","¡La furgoneta se va a caer! ¡Corre, Bob! ¡Corre!"],
+    ["Bob","Let's walk home, Leo. When we arrive, I can make the coffee.","Vamos a casa andando, Leo. Cuando lleguemos, puedo hacer yo el café."]
+  ],
+  notas: [
+    "*going to* es «ir a» para lo que está a punto de pasar: «the van is *going to* fall».",
+    "«Ir andando» es simplemente *walk*, y «ir en coche», *drive*: «I *walk* to work».",
+    "*arrive at* un sitio concreto, *arrive in* una ciudad, y «llegar a casa» es «arrive home»."
+  ],
+  ejercicio: [
+    ["¿Sabe usted conducir?","Can you drive?"],
+    ["Siéntese al lado de la ventana.","Sit next to the window."],
+    ["El autobús llega a las cinco.","The bus arrives at five."]
+  ] },
+{ dia: 35, leccion: 7, tema: "Ruidos y averías", titulo: "What's that noise?",
+  palabras: [
+    ["careful","kéaful","cuidadoso","Be careful with the box!","¡Cuidado con la caja!","Sé cuidadoso: ¡que a Fulano se le cae el jarrón!"],
+    ["danger","déinya","peligro","There is no danger.","No hay peligro.","Una danza al borde del volcán: ¡peligro!"],
+    ["fire","fáia","fuego","There's a fire in the kitchen!","¡Hay fuego en la cocina!","Una falla de Valencia pide un helado en mitad del fuego."],
+    ["police","polí:s","policía","Call the police!","¡Llame a la policía!","Es «policía» dicho con prisa: «polís»."],
+    ["accident","áksident","accidente","There was an accident on the road.","Hubo un accidente en la carretera.","Es «accidente», con la fuerza al principio."],
+    ["noise","nois","ruido","What's that noise?","¿Qué es ese ruido?","«¿No oís ese ruido?», pregunta la abuela sorda."],
+    ["loud","laud","ruidoso","The bell is very loud.","El timbre es muy ruidoso.","Un laúd tan ruidoso que rompe los cristales."],
+    ["quiet","kuáiet","silencioso","It's a quiet street.","Es una calle silenciosa.","Quieto y silencioso, juegas al escondite con un elefante."],
+    ["fix","fiks","arreglar","Can you fix the bell?","¿Puede arreglar el timbre?","Fijas la Luna con celo para arreglar el cielo."],
+    ["tool","tu:l","herramienta","I need a tool for this.","Necesito una herramienta para esto.","Una herramienta vestida de tul, como una novia."]
+  ],
+  dialogo: [
+    ["Leo","What's that noise?","¿Qué es ese ruido?"],
+    ["Bob","It's very loud. Maybe it's a fire!","Es muy fuerte. ¡Quizás sea un fuego!"],
+    ["Leo","A fire? Call for help!","¿Fuego? ¡Pide ayuda!"],
+    ["Bob","Hello, police? We're in danger!","¿Hola, policía? ¡Estamos en peligro!"],
+    ["Leo","Wait, Bob. Be quiet and listen. It's the van.","Espera, Bob. Calla y escucha. Es la furgoneta."],
+    ["Bob","Is the van ill?","¿Está enferma la furgoneta?"],
+    ["Leo","Yes, after your accident. We have to fix it.","Sí, después de tu accidente. Tenemos que arreglarla."],
+    ["Bob","I can do it. I have a tool for everything.","Puedo hacerlo yo. Tengo una herramienta para todo."],
+    ["Leo","Be careful, Bob.","Ten cuidado, Bob."],
+    ["Bob","Look! It's quiet now.","¡Mira! Ya no hace ruido."],
+    ["Leo","Bob… where is the engine?","Bob… ¿dónde está el motor?"],
+    ["Bob","The what?","¿El qué?"]
+  ],
+  notas: [
+    "«Ten cuidado» es *be careful*, y «cállate», *be quiet*: con «be» delante del adjetivo.",
+    "*What's that?* pregunta por algo que está lejos o que solo oyes.",
+    "*everything* es «todo», *something* es «algo» y *nothing*, «nada»."
+  ],
+  ejercicio: [
+    ["Tenga cuidado con las escaleras.","Be careful on the stairs."],
+    ["¿Puede arreglar mi teléfono?","Can you fix my phone?"],
+    ["Es un perro muy ruidoso.","It's a very loud dog."]
+  ] },
+{ dia: 36, leccion: 8, tema: "La naturaleza", titulo: "A day at the beach",
+  palabras: [
+    ["tree","tri:","árbol","It's behind the tree.","Está detrás del árbol.","Un árbol que da trigo en vez de peras."],
+    ["flower","fláua","flor","These flowers are for you.","Estas flores son para usted.","Una flor muy flaca levanta pesas."],
+    ["river","ríva","río","The river is near the road.","El río está cerca de la carretera.","Tu rival cruza el río montado en un pato."],
+    ["sea","si:","mar","I can see the sea.","Veo el mar.","Una sirena con gafas de sol hace surf en el mar."],
+    ["beach","bi:ch","playa","The beach is far.","La playa está lejos.","Un bicho enorme toma el sol en la playa."],
+    ["mountain","máuntin","montaña","There's snow on the mountain.","Hay nieve en la montaña.","La montaña tiene frío y le ponen un mantón."],
+    ["bird","be:d","pájaro","There's a bird at the window.","Hay un pájaro en la ventana.","Un pájaro desayuna berberechos con palillos."],
+    ["horse","ho:s","caballo","The horse is black.","El caballo es negro.","Un caballo bebe horchata con pajita."],
+    ["animal","ánimal","animal","I love animals.","Me encantan los animales.","Es igual que «animal», con la fuerza al principio."],
+    ["world","ue:ld","mundo","It's a small world.","El mundo es un pañuelo.","Das la vuelta al mundo a la pata coja."]
+  ],
+  dialogo: [
+    ["Bob","Leo, today is your holiday. We're going to the beach!","Leo, hoy son tus vacaciones. ¡Vamos a la playa!"],
+    ["Leo","Great! Look at the sea. It's very nice.","¡Genial! Mira el mar. Es muy bonito."],
+    ["Bob","It's a lot of water.","Es mucha agua."],
+    ["Leo","And look behind us: a mountain and a river.","Y mira detrás: una montaña y un río."],
+    ["Bob","And a tree with a bird. What does he want?","Y un árbol con un pájaro. ¿Qué quiere?"],
+    ["Leo","He wants my lunch. I love animals, but not today!","Quiere mi comida. Me encantan los animales, ¡pero hoy no!"],
+    ["Bob","I have a flower for you, Leo.","Tengo una flor para ti, Leo."],
+    ["Leo","Thank you! Where did you get it?","¡Gracias! ¿De dónde la has sacado?"],
+    ["Bob","From that horse. It was on his hat.","De ese caballo. Estaba en su sombrero."],
+    ["Leo","Bob… the horse is coming, and he's very angry!","Bob… el caballo viene, ¡y está muy enfadado!"],
+    ["Bob","This is the best day in the world! Run, Leo!","¡Es el mejor día del mundo! ¡Corre, Leo!"]
+  ],
+  notas: [
+    "*best* es «el mejor» y *worst*, «el peor». Detrás va *in*: «the best *in* the world».",
+    "«Estamos yendo» sirve para planes: «we*'re going* to the beach», vamos a la playa.",
+    "*It's a small world* es lo que se dice al encontrarte a un conocido lejos de casa."
+  ],
+  ejercicio: [
+    ["Me encanta el mar.","I love the sea."],
+    ["Hay un pájaro en el árbol.","There's a bird in the tree."],
+    ["La playa está cerca de la montaña.","The beach is near the mountain."]
+  ] },
+{ dia: 37, leccion: 8, tema: "Ocio y fiesta", titulo: "Bob's party",
+  palabras: [
+    ["music","miú:sik","música","I like this music.","Me gusta esta música.","Es «música» con una «iu» al principio."],
+    ["song","song","canción","I love this song.","Me encanta esta canción.","Un son cubano es la canción oficial de tu ducha."],
+    ["film","film","película","The film starts at nine.","La película empieza a las nueve.","Te filman roncando y es la película del año."],
+    ["game","geim","juego","It's only a game.","Es solo un juego.","Dos gemelos hacen trampas en el juego."],
+    ["play","plei","jugar","My son plays in the garden.","Mi hijo juega en el jardín.","Un pleito ante el juez por jugar al parchís."],
+    ["dance","da:ns","bailar","I can't dance.","No sé bailar.","Un gran danés te saca a bailar."],
+    ["sing","sing","cantar","She sings every morning.","Canta todas las mañanas.","Vas a cantar sin parar, hasta en el dentista."],
+    ["party","pá:ti","fiesta","The party is on Saturday.","La fiesta es el sábado.","La fiesta es en un patio lleno de pingüinos."],
+    ["ticket","tíket","entrada, billete","I have two tickets.","Tengo dos entradas.","Un tique tan largo que es entrada y bufanda."],
+    ["watch","uoch","ver (la tele)","I watch films at night.","Veo películas por la noche.","Te gusta ver la tele desde el wáter."]
+  ],
+  dialogo: [
+    ["Bob","Hello! This is my party. Do you have a ticket?","¡Hola! Esta es mi fiesta. ¿Tiene entrada?"],
+    ["Mr Brown","A ticket? For a birthday?","¿Entrada? ¿Para un cumpleaños?"],
+    ["Bob","Yes. Ten pounds, please.","Sí. Diez libras, por favor."],
+    ["Leo","Bob, it's a party, not a film!","¡Bob, es una fiesta, no una película!"],
+    ["Bob","OK, it's free. Let's play a game!","Vale, es gratis. ¡Vamos a jugar a un juego!"],
+    ["Mrs Brown","First, some music! Can you sing, Bob?","¡Primero, algo de música! ¿Sabes cantar, Bob?"],
+    ["Bob","Yes! This song is \"The big red bus\".","¡Sí! Esta canción se llama «El gran autobús rojo»."],
+    ["Leo","Oh no. Not again.","Oh, no. Otra vez no."],
+    ["Mrs Brown","Watch Tiger! He can dance!","¡Mirad a Tiger! ¡Sabe bailar!"],
+    ["Leo","He isn't dancing. He's on the cake!","No está bailando. ¡Está encima de la tarta!"],
+    ["Bob","My cake! Stop the music! Stop that cat!","¡Mi tarta! ¡Parad la música! ¡Parad a ese gato!"]
+  ],
+  notas: [
+    "*play* es jugar y también tocar un instrumento: «*play* the guitar».",
+    "«Ver» son tres verbos: *see* (percibir), *look* (dirigir la vista) y *watch* (seguir algo que se mueve).",
+    "Detrás de *can* el verbo va solo, y vale para «saber hacer»: «He *can* dance», sabe bailar."
+  ],
+  ejercicio: [
+    ["¿Sabe usted cantar?","Can you sing?"],
+    ["Tengo dos entradas para el sábado.","I have two tickets for Saturday."],
+    ["Me gusta ver películas.","I like to watch films."]
+  ] },
+{ dia: 38, leccion: 8, tema: "Lo que sientes", titulo: "A sad robot",
+  palabras: [
+    ["remember","rimémba","recordar","I don't remember the code.","No recuerdo el código.","Haces una rima para recordar dónde está tu casa."],
+    ["forget","foguét","olvidar","Don't forget your bag.","No olvide su bolsa.","Al olvidar la sopa en el fogón, el gato pide una pizza."],
+    ["hate","heit","odiar","I hate the rain.","Odio la lluvia.","Empiezas a odiar la jeta de tu despertador."],
+    ["hope","houp","tener esperanza","I hope so!","¡Eso espero!","«¡Jope!», dices, pero hay que tener esperanza."],
+    ["feel","fi:l","sentir","I feel tired.","Me siento cansado.","Al sentir calor te pones un filete en la frente."],
+    ["promise","prómis","prometer","I'll come tomorrow, I promise.","Vendré mañana, lo prometo.","Al prometer algo, le pones un lazo a tu promesa."],
+    ["laugh","la:f","reír","Don't laugh!","¡No se ría!","La foca te hace reír hasta con el bigote."],
+    ["cry","krai","llorar","Don't cry, it's only a box.","No llore, es solo una caja.","Un cráneo se pone a llorar lágrimas de queso."],
+    ["smile","smail","sonreír","Smile for the photo!","¡Sonría para la foto!","Al sonreír se te ve el esmalte de uñas en los dientes."],
+    ["worry","uóri","preocuparse","Don't worry!","¡No se preocupe!","Un gorila no para de preocuparse por su peinado."]
+  ],
+  dialogo: [
+    ["Leo","Bob, why don't you smile?","Bob, ¿por qué no sonríes?"],
+    ["Bob","I feel sad, Leo.","Me siento triste, Leo."],
+    ["Leo","Robots don't feel sad.","Los robots no se sienten tristes."],
+    ["Bob","This one does. I want to cry, but I can't.","Este sí. Quiero llorar, pero no puedo."],
+    ["Leo","Don't worry. Tell me the problem.","No te preocupes. Cuéntame el problema."],
+    ["Bob","I forget things. Yesterday I didn't remember your name.","Olvido cosas. Ayer no recordaba tu nombre."],
+    ["Leo","It's OK, I promise. What did you call me?","No pasa nada, te lo prometo. ¿Cómo me llamaste?"],
+    ["Bob","\"Coffee\".","«Café»."],
+    ["Leo","Don't laugh, Tiger!","¡No te rías, Tiger!"],
+    ["Bob","I hate my new job, Leo. I want to carry boxes again.","Odio mi nuevo trabajo, Leo. Quiero volver a llevar cajas."],
+    ["Leo","I hope the old boss is free…","Espero que el antiguo jefe esté libre…"]
+  ],
+  notas: [
+    "«Esperar» son dos verbos: *wait* si pasa el tiempo y *hope* si lo deseas.",
+    "*feel* va directo con el adjetivo: «I *feel* tired», me siento cansado, sin «me».",
+    "*Don't worry* se usa a todas horas: «no se preocupe», «tranquilo»."
+  ],
+  ejercicio: [
+    ["No se preocupe, tengo la llave.","Don't worry, I have the key."],
+    ["No recuerdo su nombre.","I don't remember your name."],
+    ["Hoy me siento contento.","I feel happy today."]
+  ] },
+{ dia: 39, leccion: 8, tema: "Reclamaciones", titulo: "A cat in the box",
+  palabras: [
+    ["wrong","rong","equivocado","This is the wrong address.","Esta dirección está equivocada.","Un ronquido equivocado despierta al edificio de enfrente."],
+    ["mistake","mistéik","error","Sorry, it was a mistake.","Perdón, fue un error.","Un gran misterio: ¿quién cometió el error?"],
+    ["missing","mísin","que falta","One box is missing.","Falta una caja.","Tu misión: encontrar el calcetín que falta."],
+    ["signature","sígnacha","firma","I need a signature.","Necesito una firma.","Una cigüeña echa la firma con el pico."],
+    ["receipt","risí:t","recibo","Do you want a receipt?","¿Quiere un recibo?","Lees el recibo y te entra una risita nerviosa."],
+    ["delay","diléi","retraso","There's a delay of one hour.","Hay un retraso de una hora.","Dile al tren que lleva retraso, a ver si se entera."],
+    ["return","rité:n","devolver","I want to return this parcel.","Quiero devolver este paquete.","Vas a devolver un jersey y te retienen en la tienda."],
+    ["complain","kompléin","quejarse","A customer wants to complain.","Un cliente quiere quejarse.","Un hotel con complejo de choza no para de quejarse."],
+    ["reason","rí:son","motivo","What's the reason?","¿Cuál es el motivo?","Es casi «razón»: ese es el motivo."],
+    ["instead","instéd","en su lugar","Can I leave it here instead?","¿Puedo dejarlo aquí en su lugar?","El fontanero no viene; en su lugar, un instalador de nubes."]
+  ],
+  dialogo: [
+    ["Mr King","Good morning. I want to complain!","Buenos días. ¡Quiero quejarme!"],
+    ["Bob","Very good. What's the reason?","Muy bien. ¿Cuál es el motivo?"],
+    ["Mr King","This is the wrong parcel!","¡Este paquete está equivocado!"],
+    ["Leo","Sorry, it's our mistake. Do you want to return it?","Perdón, es un error nuestro. ¿Quiere devolverlo?"],
+    ["Mr King","Yes! My coat is missing. There's a cat instead!","¡Sí! Falta mi abrigo. ¡En su lugar hay un gato!"],
+    ["Leo","Tiger! Come here!","¡Tiger! ¡Ven aquí!"],
+    ["Bob","I need your signature, please.","Necesito su firma, por favor."],
+    ["Mr King","Why?","¿Por qué?"],
+    ["Bob","For the receipt. You had a cat, and now you don't.","Para el recibo. Usted tenía un gato y ahora no lo tiene."],
+    ["Mr King","And when will my coat arrive?","¿Y cuándo llegará mi abrigo?"],
+    ["Bob","There's a small delay. Leo is wearing it.","Hay un pequeño retraso. Lo lleva puesto Leo."]
+  ],
+  notas: [
+    "*wrong* va delante de la cosa: «the *wrong* parcel», el paquete equivocado. Si no, «that's *wrong*», eso está mal.",
+    "«Falta algo» se dice al revés: «one box *is missing*».",
+    "*instead* cierra la frase: «I'll have tea *instead*», mejor tomo té."
+  ],
+  ejercicio: [
+    ["Falta un paquete.","One parcel is missing."],
+    ["Perdón, es la puerta equivocada.","Sorry, it's the wrong door."],
+    ["¿Necesita usted un recibo?","Do you need a receipt?"]
+  ] },
+{ dia: 40, leccion: 8, tema: "Unir las frases", titulo: "Together again",
+  palabras: [
+    ["if","if","si","Call me if there's a problem.","Llámeme si hay un problema.","Si te toca la rifa, te llevas una vaca."],
+    ["then","den","entonces, luego","Turn left, and then right.","Gire a la izquierda y luego a la derecha.","Y entonces un dentista sale de tu armario."],
+    ["while","uáil","mientras","Wait here while I call.","Espere aquí mientras llamo.","Mientras trabajas, tu sombra está en Hawái."],
+    ["until","antíl","hasta","We're open until eight.","Abrimos hasta las ocho.","Corres hasta que te adelanta un antílope."],
+    ["still","stil","todavía","I'm still here.","Todavía estoy aquí.","Todavía nadas con estilo… en la bañera."],
+    ["already","o:lrédi","ya","I already have a key.","Ya tengo una llave.","Ya te enredas otra vez en el cable del teléfono."],
+    ["yet","iet","aún (no)","The van isn't here yet.","La furgoneta aún no está aquí.","El yeti aún no ha llegado a la cena."],
+    ["almost","ó:lmoust","casi","It's almost five.","Son casi las cinco.","Casi te cae un olmo encima."],
+    ["together","tuguéda","juntos","We work together.","Trabajamos juntos.","Tu guepardo y tú bailáis juntos."],
+    ["end","end","final","It's at the end of the street.","Está al final de la calle.","Al final siempre te endosan a ti la cuenta."]
+  ],
+  dialogo: [
+    ["Boss","Hello, Leo. Hello, Bob. Do you still have my coat?","Hola, Leo. Hola, Bob. ¿Todavía tenéis mi abrigo?"],
+    ["Leo","Yes! And if you want it, your job is free too.","¡Sí! Y si lo quiere, su puesto también está libre."],
+    ["Boss","I already have a new job. I sell fish.","Ya tengo un trabajo nuevo. Vendo pescado."],
+    ["Bob","Fish? Then you know Tiger!","¿Pescado? ¡Entonces conoce a Tiger!"],
+    ["Boss","Tiger? He's in my shop every day until five!","¿Tiger? ¡Está en mi tienda todos los días hasta las cinco!"],
+    ["Leo","So that's where he goes while we work!","¡Así que ahí es adonde va mientras trabajamos!"],
+    ["Bob","Please come back, boss. I can't make good coffee yet.","Vuelva, jefe, por favor. Aún no sé hacer buen café."],
+    ["Boss","Hmm. It's almost twelve. Is there any cake?","Mmm. Son casi las doce. ¿Hay tarta?"],
+    ["Leo","Yes! We can eat it together.","¡Sí! Podemos comérnosla juntos."],
+    ["Boss","OK. I'm your boss again.","Vale. Vuelvo a ser vuestro jefe."],
+    ["Bob","Is this the end, Leo?","¿Este es el final, Leo?"],
+    ["Leo","No, Bob. We have two hundred parcels.","No, Bob. Tenemos doscientos paquetes."]
+  ],
+  notas: [
+    "*still* es «todavía» en afirmativo («I'm *still* here») y *yet*, en negativo y al final («not *yet*»).",
+    "*already* es «ya» y va delante del verbo: «I *already* have it».",
+    "*until* es «hasta» un momento. Para un sitio se usa *to*: «from here *to* the bank»."
+  ],
+  ejercicio: [
+    ["Llámeme si no está en casa.","Call me if you're not at home."],
+    ["Todavía tengo su paquete.","I still have your parcel."],
+    ["El tren aún no está aquí.","The train isn't here yet."]
   ] }
 ];

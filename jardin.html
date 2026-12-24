@@ -415,8 +415,8 @@ const IRR = { have: '|has', move: '|moving', write: '|writing' };
 function wordsIn(text, max){           // [{ w, i, n }] : palabra, posición y largo en el texto
   const out = [], used = new Array(text.length).fill(false), low = text.toLowerCase();
   const list = W.filter(w => !max || w.dia <= max).sort((a, b) => b.en.length - a.en.length);
-  list.forEach(w => { const re = new RegExp("(?<![a-z'])(" + w.en + '(?:s|es|ing|ed|d)?' + (IRR[w.en] || '') + ")(?![a-z]|'t)", 'g'); let m;
-    while ((m = re.exec(low))) if (!used[m.index] && !(w.en === 'back' && /c[oa]me $/.test(low.slice(0, m.index)))){   // «come back» no es la espalda
+  list.forEach(w => { const re = new RegExp("(?<![a-z'])(" + w.en.toLowerCase() + '(?:s|es|ing|ed|d)?' + (IRR[w.en] || '') + ")(?![a-z]|'t)", 'g'); let m;
+    while ((m = re.exec(low))) if (!used[m.index] && !(w.en === 'back' && /c[oa]me $/.test(low.slice(0, m.index))) && !(/^(brown|green)$/.test(w.en) && /mrs? $/.test(low.slice(0, m.index)))){   // «come back» no es la espalda, ni «Mr Brown» un color
       for (let k = 0; k < m[0].length; k++) used[m.index + k] = true; out.push({ w, i: m.index, n: m[0].length }); } });
   return out.sort((a, b) => a.i - b.i);
 }

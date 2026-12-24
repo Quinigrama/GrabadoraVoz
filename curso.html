@@ -340,7 +340,7 @@ const auPut = (k, b) => tx('audio', 'readwrite', s => s.put(b, k)), auDel = k =>
 const saveBest = () => { tx('kv', 'readwrite', s => s.put(best, 'best')); U.changed('curso'); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){} };
 
 /* ---------- Qué se practica ---------- */
-const FIG = {}; C.forEach(d => d.palabras.forEach(p => { FIG[p[0]] = p; }));
+const FIG = {}; C.forEach(d => d.palabras.forEach(p => { FIG[p[0].toLowerCase()] = p; }));
 let ii = 0, last = null, aiRes = null;
 const dia = () => C.find(d => d.dia === prefs.dia) || C[0];
 const texto = d => window.TEXTOS.find(t => t.leccion === d.leccion);
