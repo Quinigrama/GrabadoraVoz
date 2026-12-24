@@ -222,6 +222,7 @@ details p{margin:8px 0 0}
     <div class="links">
       <a class="back" href="./">← Sílabas</a>
       <a class="back" href="ingles.html">🇬🇧 Inglés en Voz Alta</a>
+      <a class="back" href="jardin.html">🌱 El Jardín de Palabras</a>
       <a class="back" href="campayo.html">🧠 Método Campayo</a>
     </div>
     <h1>Curso de inglés · Tu voz y la máquina</h1>
@@ -240,6 +241,7 @@ details p{margin:8px 0 0}
     <div class="tabs" role="tablist" aria-label="Qué practicar">
       <button role="tab" id="m-d" aria-selected="true">💬 Diálogo</button>
       <button role="tab" id="m-p" aria-selected="false">🧠 Palabras y frases</button>
+      <button role="tab" id="m-t" aria-selected="false">📖 Texto de la semana</button>
     </div>
     <div class="row between"><h2 id="dTit" class="tit"></h2><span class="pill none" id="dProg"></span></div>
     <div class="row" id="allRow">
@@ -309,6 +311,7 @@ details p{margin:8px 0 0}
 <script src="users.js"></script>
 <script src="drive.js"></script>
 <script src="curso-datos.js"></script>
+<script src="curso-mems.js"></script>
 <script>
 (() => {
 const U = window.MiVozUsers, C = window.CURSO;
@@ -323,6 +326,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch(e){} };
 /* ---------- Datos: notas y grabaciones de cada usuario ---------- */
 const prefs = { accent: 'en-GB', rate: 0.9, showEs: '1', dia: 1, modo: 'd', solo: false, fallos: 0 };
 try { Object.assign(prefs, JSON.parse(lsGet(U.key('curso-prefs'), '{}'))); } catch(e){}
+{ const q = new URLSearchParams(location.search); if (C.some(d => d.dia === +q.get('dia'))){ prefs.dia = +q.get('dia'); prefs.modo = q.get('modo') === 't' ? 't' : 'd'; } }   // enlaces desde el jardín
 const savePrefs = () => lsSet(U.key('curso-prefs'), JSON.stringify(prefs));
 let db = null, best = {};            // best: clave → { s: mejor nota, t: cuándo }
 const AUD = new Set();
@@ -338,7 +342,8 @@ const saveBest = () => { tx('kv', 'readwrite', s => s.put(best, 'best')); U.chan
 const FIG = {}; C.forEach(d => d.palabras.forEach(p => { FIG[p[0]] = p; }));
 let ii = 0, last = null, aiRes = null;
 const dia = () => C.find(d => d.dia === prefs.dia) || C[0];
-const items = (d = dia(), m = prefs.modo) => m === 'd' ? d.dialogo.map((l, i) => ({ k: d.dia + '-d-' + i, who: l[0], en: l[1], es: l[2] })) : d.palabras.map((p, i) => ({ k: d.dia + '-p-' + i, w: p, en: p[3], es: p[4] }));
+const texto = d => window.TEXTOS.find(t => t.leccion === d.leccion);
+const items = (d = dia(), m = prefs.modo) => m === 't' && texto(d) ? texto(d).frases.map((f, i) => ({ k: 'L' + d.leccion + '-t-' + i, en: f[0], es: f[1] })) : m !== 'p' ? d.dialogo.map((l, i) => ({ k: d.dia + '-d-' + i, who: l[0], en: l[1], es: l[2] })) : d.palabras.map((p, i) => ({ k: d.dia + '-p-' + i, w: p, en: p[3], es: p[4] }));
 const cur = () => items()[ii];
 const good = k => best[k] && best[k].s >= 0.8;
 
@@ -616,7 +621,7 @@ function reset(){ last = null; $('res').hidden = true; $('aiOut').hidden = true;
 function paint(){          // la tarjeta
   const its = items(), it = its[ii], res = last && last.k === it.k ? last.res : null, has = AUD.has(it.k);
   $('cWho').textContent = it.who || ''; $('cNum').textContent = (ii + 1) + ' de ' + its.length;
-  $('cWord').hidden = !it.w; if (it.w){ $('cEn').textContent = it.w[0]; $('cFig').textContent = '«' + it.w[1] + '»'; $('cSig').textContent = it.w[2]; $('cAsoc').textContent = it.w[5]; }
+  $('cWord').hidden = !it.w; if (it.w){ $('cEn').textContent = it.w[0]; $('cFig').textContent = '«' + it.w[1] + '»'; $('cSig').textContent = it.w[2]; $('cAsoc').textContent = (window.MEMS[it.w[0]] || [''])[0] + ' ' + it.w[5]; }
   $('cTxt').innerHTML = displayWords(it.en).map((w, i) => '<span class="w' + (res && res.counted[i] ? [' bad', ' maybe', ' good'][res.state[i]] : '') + '" role="button" tabindex="0">' + esc(w) + '</span>').join(' ');
   $('cTxt').querySelectorAll('.w').forEach(e => { const f = () => { if (!busy){ hush(); speak(cleanWord(e.textContent), { rate: 0.7 }); } }; e.onclick = f; e.onkeydown = k => { if (k.key === 'Enter' || k.key === ' '){ k.preventDefault(); f(); } }; });
   $('cEs').textContent = it.es; $('cEs').classList.toggle('oculta', prefs.showEs === '0');
@@ -627,17 +632,17 @@ function paint(){          // la tarjeta
 }
 function drawList(){
   const its = items(), rec = its.filter(x => AUD.has(x.k)).length, ok = its.filter(x => good(x.k)).length;
-  $('dTit').textContent = prefs.modo === 'd' ? 'Día ' + prefs.dia + ' · ' + dia().titulo : 'Día ' + prefs.dia + ' · ' + dia().tema;
+  $('dTit').textContent = prefs.modo === 't' && texto(dia()) ? 'Semana ' + dia().leccion + ' · ' + texto(dia()).titulo : prefs.modo !== 'p' ? 'Día ' + prefs.dia + ' · ' + dia().titulo : 'Día ' + prefs.dia + ' · ' + dia().tema;
   $('dProg').textContent = rec + ' de ' + its.length + ' grabadas · ' + ok + ' bien'; $('allY').disabled = !rec;
   $('list').innerHTML = '';
   its.forEach((x, i) => { const b = document.createElement('button'); b.className = 'sitem' + (i === ii ? ' cur' : ''); const s = best[x.k];
-    b.innerHTML = '<span aria-label="' + (AUD.has(x.k) ? 'grabada' : 'sin grabar') + '">' + (AUD.has(x.k) ? '🎙️' : '·') + '</span><span>' + (x.who ? '<b>' + esc(x.who) + ':</b> ' : '<b>' + esc(x.w[0]) + '.</b> ') + esc(x.en) + '</span><span class="sc" style="color:' + (good(x.k) ? 'var(--ok)' : 'var(--muted)') + '">' + (s ? Math.round(s.s * 100) + ' %' : '') + '</span>';
+    b.innerHTML = '<span aria-label="' + (AUD.has(x.k) ? 'grabada' : 'sin grabar') + '">' + (AUD.has(x.k) ? '🎙️' : '·') + '</span><span>' + (x.who ? '<b>' + esc(x.who) + ':</b> ' : x.w ? '<b>' + esc(x.w[0]) + '.</b> ' : '') + esc(x.en) + '</span><span class="sc" style="color:' + (good(x.k) ? 'var(--ok)' : 'var(--muted)') + '">' + (s ? Math.round(s.s * 100) + ' %' : '') + '</span>';
     b.onclick = () => move(i); $('list').append(b); });
 }
-function draw(){ ['d', 'p'].forEach(m => $('m-' + m).setAttribute('aria-selected', prefs.modo === m)); drawDays(); paint(); drawList(); }
+function draw(){ ['d', 'p', 't'].forEach(m => $('m-' + m).setAttribute('aria-selected', prefs.modo === m)); drawDays(); paint(); drawList(); }
 function move(i){ if (busy) return; hush(); stopAll(); ii = i; reset(); paint(); drawList(); if ($('card').getBoundingClientRect().top < 0) $('card').scrollIntoView({ block: 'start' }); }
 const mode = m => { if (busy) return; hush(); stopAll(); prefs.modo = m; savePrefs(); ii = 0; reset(); draw(); };
-$('m-d').onclick = () => mode('d'); $('m-p').onclick = () => mode('p');
+$('m-d').onclick = () => mode('d'); $('m-p').onclick = () => mode('p'); $('m-t').onclick = () => mode('t');
 $('bPrev').onclick = () => move(ii - 1); $('bNext').onclick = () => move(ii + 1);
 $('bM').onclick = () => { hush(); stopAll(); machine(cur()); };
 $('bSlow').onclick = () => { hush(); stopAll(); speak(cur().en, { rate: 0.55 }); };
