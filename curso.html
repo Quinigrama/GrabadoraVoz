@@ -707,9 +707,9 @@ $('bkIn').onchange = async e => { const f = e.target.files[0]; e.target.value = 
   window.MiVozDrive && MiVozDrive.mount({ name: 'curso', ext: 'json', mime: 'application/json', what: 'tus notas y grabaciones del curso', count: () => AUD.size + Object.keys(best).length, build,
     apply: async (blob, how) => { let d; try { d = JSON.parse(await blob.text()); } catch(e){ throw MiVozDrive.bad(); } if (!d || d.app !== 'curso-mi-voz') throw MiVozDrive.bad(); const n = await apply(d, how); return how === 'merge' ? 'He juntado lo de Drive con lo de este aparato: ' + n + ' grabaciones nuevas.' : 'Traído de Drive: ' + n + ' grabaciones.'; },
     done: () => { nag && nag.refresh(); } }, $('driveBox'), $('driveChip'));
-  if ('serviceWorker' in navigator && (location.hostname.endsWith('github.io') || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 })();
 </script>
+<script src="instalar.js"></script>
 </body>
 </html>

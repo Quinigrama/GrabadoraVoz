@@ -173,8 +173,7 @@ details p{margin:8px 0 0;color:var(--muted);font-size:14px;max-width:62ch}
     <a href="revisar.html" style="display:inline-block;font:600 13px var(--body);color:var(--accent);text-decoration:none;margin:0 0 8px 14px">📝 Revisar transcripciones de WhatsApp →</a>
     <h1>Sílabas con Mi Voz</h1>
     <p>Lee en voz alta unas frases, la app las trocea en sílabas y luego las empalma para leer cualquier texto con tu voz.</p>
-    <div class="row" style="gap:8px;margin-top:10px"><span id="userBox"></span><span id="driveChip"></span><button class="small" id="installBtn" hidden>📲 Instalar como app</button></div>
-    <p class="note" id="installHelp" hidden style="margin-top:8px"></p>
+    <div class="row" style="gap:8px;margin-top:10px"><span id="userBox"></span><span id="driveChip"></span></div>
     <div id="bkNag" hidden style="margin-top:12px"></div>
   </header>
 
@@ -2523,33 +2522,6 @@ window.addEventListener('resize', () => { drawWave($('wave'), lastWave, { contou
 })();
 })();
 </script>
-<script>
-/* Botón «Instalar como app» */
-(() => {
-  const btn = document.getElementById('installBtn'), help = document.getElementById('installHelp');
-  const hosted = location.hostname.endsWith('github.io') || location.hostname === 'localhost';
-  if ('serviceWorker' in navigator && hosted) navigator.serviceWorker.register('sw.js').catch(() => {});
-  if (!btn) return;
-  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  let deferred = null;
-  if (hosted && !standalone) btn.hidden = false;
-  help.textContent = ios
-    ? 'En iPhone o iPad: abre esta página en Safari, pulsa el botón Compartir (el cuadrado con la flecha hacia arriba) y elige «Añadir a pantalla de inicio».'
-    : 'Abre el menú ⋮ de Chrome y elige «Instalar aplicación» o «Añadir a pantalla de inicio». Si no aparece, recarga la página y vuelve a probar.';
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (!standalone) btn.hidden = false; });
-  addEventListener('appinstalled', () => { btn.hidden = true; help.hidden = true; });
-  btn.onclick = async () => {
-    if (deferred){
-      deferred.prompt();
-      const choice = await deferred.userChoice.catch(() => ({}));
-      deferred = null;
-      if (choice.outcome === 'accepted') btn.hidden = true;
-      return;
-    }
-    help.hidden = !help.hidden;
-  };
-})();
-</script>
+<script src="instalar.js"></script>
 </body>
 </html>
