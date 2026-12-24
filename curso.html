@@ -193,6 +193,7 @@ details p{margin:8px 0 0}
 @media (max-width:560px){.example{grid-template-columns:1fr 1fr}.example .c-asoc{grid-column:1 / -1}}
 .tit{margin:0;font:800 clamp(20px,5vw,26px)/1.2 var(--display)}
 .tchips .tchip{min-width:130px;flex:1 1 140px}
+#dias{max-height:330px;overflow-y:auto;padding:2px}
 .stagep{display:grid;gap:12px;padding:16px;border-radius:14px;background:var(--bg);border:1px solid var(--line);min-width:0}
 .stagep.recording{border-color:var(--rec)}
 .stagep .big{font:800 26px/1.1 var(--display);margin-right:6px}
@@ -615,6 +616,7 @@ function drawDays(){
     b.onclick = () => { if (busy) return; hush(); stopAll(); prefs.dia = d.dia; savePrefs(); ii = 0; reset(); draw(); $('practica').scrollIntoView({ behavior: 'smooth' }); };
     $('dias').append(b);
   });
+  { const c = $('dias').querySelector('[aria-current="true"]'); if (c) $('dias').scrollTop = Math.max(0, c.offsetTop - $('dias').offsetTop - 80); }
   $('allProg').textContent = Object.keys(best).filter(good).length + ' frases bien dichas';
 }
 function reset(){ last = null; $('res').hidden = true; $('aiOut').hidden = true; $('heard').textContent = ''; status($('aiSt'), ''); }

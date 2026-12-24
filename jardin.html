@@ -198,6 +198,7 @@ details p{margin:8px 0 0}
 .bigbtn{justify-content:center;padding:16px;font-size:16px;width:100%}
 .bed{display:grid;gap:10px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
 .bed h3{margin:0;font:700 16px/1.25 var(--display)}
+.week{padding:14px 18px} .week>*+*{margin-top:12px} .week[open]{display:block} .week summary{display:flex;align-items:center;gap:10px;list-style:none} .week summary::-webkit-details-marker{display:none} .week summary::before{content:'▸';color:var(--muted)} .week[open] summary::before{content:'▾'} .week .wk{flex:1;font:800 22px/1.2 var(--display)}
 .plants{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .plant{display:grid;justify-items:center;gap:3px;padding:8px 2px;border-radius:10px;border:1px solid var(--line);background:var(--surface);min-width:0;font:600 10.5px/1.15 var(--body)}
 .plant i{font-style:normal;font-size:24px;line-height:1.1} .plant span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -250,7 +251,7 @@ dialog{border:0;padding:0;border-radius:16px;max-width:440px;width:calc(100% - 2
     <div class="hero">
       <div><b id="hP">0</b><span>puntos</span></div>
       <div><b id="hR">0</b><span id="hRt">días seguidos</span></div>
-      <div><b id="hT">0</b><span>palabras plantadas</span></div>
+      <div><b id="hT">0</b><span>de <span id="hN"></span> plantadas</span></div>
     </div>
     <div style="display:grid;gap:8px">
       <button class="bigbtn" id="goWater"></button>
@@ -410,12 +411,13 @@ $('dlg').onclick = e => { if (e.target === $('dlg')) $('dlg').close(); };
 $('dlg').onclose = () => { hush(); if (!$('home').hidden) home(); };
 
 /* ---------- Encontrar palabras del curso dentro de una frase ---------- */
-const IRR = { has: 'have', did: '', opens: 'open' };
+const IRR = { have: '|has', move: '|moving', write: '|writing' };
 function wordsIn(text, max){           // [{ w, i, n }] : palabra, posición y largo en el texto
   const out = [], used = new Array(text.length).fill(false), low = text.toLowerCase();
   const list = W.filter(w => !max || w.dia <= max).sort((a, b) => b.en.length - a.en.length);
-  list.forEach(w => { const re = new RegExp("(?<![a-z'])(" + w.en + '(?:s|es|ing|ed)?' + (w.en === 'have' ? '|has' : '') + ")(?![a-z]|'t)", 'g'); let m;
-    while ((m = re.exec(low))) if (!used[m.index]){ for (let k = 0; k < m[0].length; k++) used[m.index + k] = true; out.push({ w, i: m.index, n: m[0].length }); } });
+  list.forEach(w => { const re = new RegExp("(?<![a-z'])(" + w.en + '(?:s|es|ing|ed|d)?' + (IRR[w.en] || '') + ")(?![a-z]|'t)", 'g'); let m;
+    while ((m = re.exec(low))) if (!used[m.index] && !(w.en === 'back' && /c[oa]me $/.test(low.slice(0, m.index)))){   // «come back» no es la espalda
+      for (let k = 0; k < m[0].length; k++) used[m.index + k] = true; out.push({ w, i: m.index, n: m[0].length }); } });
   return out.sort((a, b) => a.i - b.i);
 }
 
@@ -517,12 +519,13 @@ async function race(){
 
 /* ---------- Leer: el diálogo del día o el texto de la semana ---------- */
 function source(o){
-  if (o.dia){ const d = C.find(x => x.dia === o.dia); return { tit: 'Día ' + o.dia + ' · ' + d.titulo, rows: d.dialogo.map(l => ({ who: l[0], en: l[1], es: l[2] })), max: o.dia, link: 'curso.html?dia=' + o.dia }; }
+  if (o.dia){ const d = C.find(x => x.dia === o.dia); return { tit: 'Día ' + o.dia + ' · ' + d.titulo, rows: d.dialogo.map(l => ({ who: l[0], en: l[1], es: l[2] })), max: o.dia, notas: d.notas, ej: d.ejercicio, link: 'curso.html?dia=' + o.dia }; }
   const t = TX.find(x => x.leccion === o.lec), ds = C.filter(x => x.leccion === o.lec).map(x => x.dia); return { tit: t.titulo, sub: t.es + '. Mezcla las palabras de toda la semana.', rows: t.frases.map(f => ({ en: f[0], es: f[1] })), max: Math.max(...ds), link: 'curso.html?dia=' + Math.max(...ds) + '&modo=t' };
 }
 function read(o){
   const me = ++ses, s = source(o); let es = false; show(true); hush();
-  frame(0, '<h2 class="tit" style="margin:0;font:800 24px/1.2 var(--display)">' + esc(s.tit) + '</h2>' + (s.sub ? '<p class="note">' + esc(s.sub) + '</p>' : '') + '<p class="note">Toca una palabra subrayada para ver su mem.</p><div class="row"><button class="small" id="rAll">🔊 Escuchar todo</button><button class="small" id="rEs">👁 Ver en español</button></div><div id="rL" style="display:grid;gap:8px"></div><div class="trow"><button class="primary" id="rGap">🧩 Rellenar huecos</button><a class="btn" style="flex:1 1 150px;justify-content:center" href="' + s.link + '">🎙️ Grabarlo con mi voz</a></div>');
+  frame(0, '<h2 class="tit" style="margin:0;font:800 24px/1.2 var(--display)">' + esc(s.tit) + '</h2>' + (s.sub ? '<p class="note">' + esc(s.sub) + '</p>' : '') + '<p class="note">Toca una palabra subrayada para ver su mem.</p><div class="row"><button class="small" id="rAll">🔊 Escuchar todo</button><button class="small" id="rEs">👁 Ver en español</button></div><div id="rL" style="display:grid;gap:8px"></div>' + (s.notas ? '<div class="bed"><h3>📝 Para entenderlo</h3><ul style="margin:0;padding-left:20px;display:grid;gap:6px">' + s.notas.map(n => '<li>' + esc(n).replace(/\*([^*]+)\*/g, '<b>$1</b>') + '</li>').join('') + '</ul></div>' : '') +
+    (s.ej ? '<div class="bed"><h3>✍️ Dilo en inglés</h3>' + s.ej.map((e, i) => '<div class="line" style="grid-template-columns:1fr auto;background:var(--surface)"><p style="margin:0;font-weight:600">' + esc(e[0]) + '</p><button class="small" data-e="' + i + '">Ver</button><p class="en" lang="en" style="grid-column:1/-1;color:var(--accent)" hidden>' + esc(e[1]) + '</p></div>').join('') + '</div>' : '') + '<div class="trow"><button class="primary" id="rGap">🧩 Rellenar huecos</button><a class="btn" style="flex:1 1 150px;justify-content:center" href="' + s.link + '">🎙️ Grabarlo con mi voz</a></div>');
   s.rows.forEach((r, i) => { let h = '', k = 0; wordsIn(r.en, s.max).forEach(x => { h += esc(r.en.slice(k, x.i)) + '<span class="v" role="button" tabindex="0" data-w="' + esc(x.w.en) + '">' + esc(r.en.slice(x.i, x.i + x.n)) + '</span>'; k = x.i + x.n; }); h += esc(r.en.slice(k));
     const d = document.createElement('div'); d.className = 'line'; d.innerHTML = '<button aria-label="Oír la frase">🔊</button><p class="en" lang="en">' + (r.who ? '<small class="label">' + esc(r.who) + '</small><br>' : '') + h + '</p><p class="es" hidden>' + esc(r.es) + '</p>';
     d.querySelector('button').onclick = () => { stop(); hush(); say(r.en); }; d.querySelectorAll('.v').forEach(v => { const f = () => { stop(); openMem(BY[v.dataset.w]); }; v.onclick = f; v.onkeydown = e => { if (e.key === 'Enter') f(); }; }); $('rL').append(d); });
@@ -531,6 +534,7 @@ function read(o){
     for (let i = 0; i < s.rows.length; i++){ const L = $('rL').children; [...L].forEach((x, j) => x.classList.toggle('now', i === j)); L[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); await speak(s.rows[i].en, { voice: s.rows[i].who ? whos.indexOf(s.rows[i].who) : 0 }); if (r !== run || me !== ses) return; await wait(350); if (r !== run || me !== ses) return; } stop(); };
   $('rEs').onclick = () => { es = !es; document.querySelectorAll('.line .es').forEach(x => x.hidden = !es); $('rEs').textContent = es ? '🙈 Ocultar el español' : '👁 Ver en español'; };
   $('rGap').onclick = () => gaps(o);
+  $('play').querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const e = s.ej[+b.dataset.e]; b.parentElement.querySelector('.en').hidden = false; b.textContent = '🔊'; b.setAttribute('aria-label', 'Oír la solución'); stop(); hush(); say(e[1]); });
 }
 async function gaps(o){
   const me = ++ses, s = source(o), rows = s.rows.map(r => ({ r, hs: wordsIn(r.en, s.max) })).filter(x => x.hs.length); hush(); let ok = 0; const fails = [];
@@ -546,16 +550,18 @@ async function gaps(o){
 }
 
 /* ---------- El jardín ---------- */
+const OPEN = {};                         // semanas que has abierto o cerrado a mano
 function home(){
   const d = W.filter(dry).length, nd = nextDay(), pl = W.filter(planted).length, alive = G.dia >= today() - 1;
-  $('hP').textContent = fmt(G.pts); $('hR').textContent = alive ? G.racha : 0; $('hRt').textContent = alive && G.racha === 1 ? 'día seguido' : 'días seguidos'; $('hT').textContent = pl + ' / ' + W.length;
+  $('hP').textContent = fmt(G.pts); $('hN').textContent = W.length; $('hR').textContent = alive ? G.racha : 0; $('hRt').textContent = alive && G.racha === 1 ? 'día seguido' : 'días seguidos'; $('hT').textContent = pl;
   $('goWater').textContent = d ? '💧 Regar ' + d + (d === 1 ? ' palabra' : ' palabras') : '💧 Nada que regar hoy'; $('goWater').disabled = !d; $('goWater').className = 'bigbtn' + (d ? ' primary' : '');
   $('goPlant').textContent = nd ? '🌰 Plantar palabras del día ' + nd : '🌳 Todo plantado'; $('goPlant').disabled = !nd; $('goPlant').className = 'bigbtn' + (d ? '' : ' primary');
   $('goRace').textContent = pl < 5 ? '⚡ Carrera de 60 segundos (planta 5 palabras)' : '⚡ Carrera de 60 segundos' + (G.rec ? ' · récord ' + G.rec : ''); $('goRace').disabled = pl < 5;
   $('weeks').innerHTML = '';
   [...new Set(C.map(x => x.leccion))].forEach(L => {
-    const ds = C.filter(x => x.leccion === L), all = W.filter(w => w.lec === L), n = all.filter(planted).length, t = TX.find(x => x.leccion === L), s = document.createElement('section'); s.className = 'panel';
-    s.innerHTML = '<div class="row between"><h2 style="margin:0;font:800 22px/1.2 var(--display)">Semana ' + L + '</h2><span class="pill">' + n + ' de ' + all.length + ' plantadas</span></div>';
+    const ds = C.filter(x => x.leccion === L), all = W.filter(w => w.lec === L), n = all.filter(planted).length, t = TX.find(x => x.leccion === L), s = document.createElement('details'); s.className = 'panel week';
+    s.open = L in OPEN ? OPEN[L] : ds.some(x => x.dia === nd) || (!nd && L === 1); s.ontoggle = () => { OPEN[L] = s.open; };
+    s.innerHTML = '<summary><span class="wk">Semana ' + L + '</span><span class="pill">' + n + ' de ' + all.length + (all.some(dry) ? ' · 🥀 ' + all.filter(dry).length : '') + '</span></summary><p class="note">' + ds.map(x => esc(x.tema)).join(' · ') + '</p>';
     ds.forEach(x => { const b = document.createElement('div'), ws = W.filter(w => w.dia === x.dia), left = ws.filter(w => !planted(w)).length; b.className = 'bed';
       b.innerHTML = '<h3>Día ' + x.dia + ' · ' + esc(x.tema) + '</h3><div class="plants"></div><div class="trow"><button class="small" data-a="p"' + (left ? '' : ' disabled') + '>' + (left ? '🌰 Plantar' : '✓ Plantado') + '</button><button class="small" data-a="r">💬 Diálogo</button></div>';
       ws.forEach(w => { const p = document.createElement('button'), st = stage(w); p.className = 'plant' + (planted(w) ? '' : ' off') + (st === '🥀' ? ' dry' : ''); p.innerHTML = '<i>' + st + '</i><span>' + esc(w.en) + '</span>'; p.setAttribute('aria-label', w.en + ', ver su mem'); p.onclick = () => openMem(w); b.querySelector('.plants').append(p); });
