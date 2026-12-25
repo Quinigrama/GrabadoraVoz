@@ -4,7 +4,7 @@ import fs from 'fs';
 globalThis.window = {}; const raiz = new URL('..', import.meta.url);
 for (const f of ['curso-datos.js', 'curso-mems.js']) (0, eval)(fs.readFileSync(new URL(f, raiz), 'utf8'));
 const { CURSO: C, MEMS: M, TEXTOS: T } = window, W = C.flatMap(d => d.palabras.map(p => ({ w: p[0], es: p[2], fr: p[3], as: p[5], dia: d.dia, lec: d.leccion })));
-const IRR = { have: '|has', move: '|moving', write: '|writing' };
+const IRR = { have: '|has', move: '|moving', write: '|writing', drop: '|dropped|dropping', wrap: '|wrapped|wrapping' };
 const has = (w, t) => new RegExp("(?<![a-z'])(" + w.toLowerCase() + '(?:s|es|ing|ed|d)?' + (IRR[w] || '') + ")(?![a-z]|'t)", 'i').test(t);
 const txt = d => d.dialogo.map(l => l[1]).join(' '), media = a => a.reduce((x, y) => x + y, 0) / a.length;
 let mal = 0; const err = m => { mal++; console.log('✗', m); };

@@ -411,12 +411,20 @@ $('dlg').onclick = e => { if (e.target === $('dlg')) $('dlg').close(); };
 $('dlg').onclose = () => { hush(); if (!$('home').hidden) home(); };
 
 /* ---------- Encontrar palabras del curso dentro de una frase ---------- */
-const IRR = { have: '|has', move: '|moving', write: '|writing' };
+const IRR = { have: '|has', move: '|moving', write: '|writing', drop: '|dropped|dropping', wrap: '|wrapped|wrapping' };
+/* Palabras con doble sentido: solo se subrayan cuando son la del curso (la espalda, no «come back») */
+const DOBLE = {
+  back: a => /(my|your|his|her|the|bad) $/.test(a),
+  left: a => !/(i|you|he|she|we|they|who|leo|bob|tiger) $/.test(a),
+  right: (a, f, d) => /(turn|look|your|my|on the|to the|or) $/.test(a) && !/^ (place|way|one|door)/.test(d),
+  light: (a, f, d) => f === 'light' && !(/the $/.test(a) && !/^ [a-z]/.test(d)),
+  brown: a => !/mrs? $/.test(a), green: a => !/mrs? $/.test(a)
+};
 function wordsIn(text, max){           // [{ w, i, n }] : palabra, posición y largo en el texto
   const out = [], used = new Array(text.length).fill(false), low = text.toLowerCase();
   const list = W.filter(w => !max || w.dia <= max).sort((a, b) => b.en.length - a.en.length);
   list.forEach(w => { const re = new RegExp("(?<![a-z'])(" + w.en.toLowerCase() + '(?:s|es|ing|ed|d)?' + (IRR[w.en] || '') + ")(?![a-z]|'t)", 'g'); let m;
-    while ((m = re.exec(low))) if (!used[m.index] && !(w.en === 'back' && /c[oa]me $/.test(low.slice(0, m.index))) && !(/^(brown|green)$/.test(w.en) && /mrs? $/.test(low.slice(0, m.index)))){   // «come back» no es la espalda, ni «Mr Brown» un color
+    while ((m = re.exec(low))) if (!used[m.index] && !(DOBLE[w.en] && !DOBLE[w.en](low.slice(0, m.index), m[0], low.slice(m.index + m[0].length)))){
       for (let k = 0; k < m[0].length; k++) used[m.index + k] = true; out.push({ w, i: m.index, n: m[0].length }); } });
   return out.sort((a, b) => a.i - b.i);
 }
