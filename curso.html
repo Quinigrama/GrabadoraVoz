@@ -344,7 +344,7 @@ const FIG = {}; C.forEach(d => d.palabras.forEach(p => { FIG[p[0].toLowerCase()]
 let ii = 0, last = null, aiRes = null;
 const dia = () => C.find(d => d.dia === prefs.dia) || C[0];
 const texto = d => window.TEXTOS.find(t => t.leccion === d.leccion);
-const items = (d = dia(), m = prefs.modo) => m === 't' && texto(d) ? texto(d).frases.map((f, i) => ({ k: 'L' + d.leccion + '-t-' + i, en: f[0], es: f[1] })) : m !== 'p' ? d.dialogo.map((l, i) => ({ k: d.dia + '-d-' + i, who: l[0], en: l[1], es: l[2] })) : d.palabras.map((p, i) => ({ k: d.dia + '-p-' + i, w: p, en: p[3], es: p[4] }));
+const items = (d = dia(), m = prefs.modo) => m === 't' && texto(d) ? texto(d).frases.map((f, i) => ({ k: 'L' + d.leccion + '-t-' + i, en: f[0], es: f[1] })) : m !== 'p' ? d.dialogo.map((l, i) => ({ k: d.dia + (d.v ? '-d' + d.v + '-' : '-d-') + i, who: l[0], en: l[1], es: l[2] })) : d.palabras.map((p, i) => ({ k: d.dia + '-p-' + i, w: p, en: p[3], es: p[4] }));
 const cur = () => items()[ii];
 const good = k => best[k] && best[k].s >= 0.8;
 
