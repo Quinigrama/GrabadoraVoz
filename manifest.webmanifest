@@ -17,6 +17,7 @@
   ],
   "shortcuts": [
     { "name": "El Jardín de Palabras", "short_name": "Jardín", "url": "./jardin.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Entrena el oído", "short_name": "Oído", "url": "./oido.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Curso de inglés · Tu voz y la máquina", "short_name": "Curso", "url": "./curso.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Método Campayo · Vocabulario", "short_name": "Campayo", "url": "./campayo.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Inglés en Voz Alta", "short_name": "Inglés", "url": "./ingles.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
