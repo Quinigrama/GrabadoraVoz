@@ -169,9 +169,10 @@
       } else if (mine || (!remote && page.count() > 0)) up = true;
       if (up){
         render('Subiendo a Drive…');
+        const at = Date.now();                       // lo que cambies mientras sube cuenta como pendiente
         const blob = await page.build();
         const r = await upload(remote && remote.id, blob);
-        setState({ id: r.id, mod: r.modifiedTime, at: Date.now() });
+        setState({ id: r.id, mod: r.modifiedTime, at });
         U.backedUp(page.name);
         msg = (theirs ? msg + ' ' : '') + 'Guardado en Drive: ' + FOLDER + '/' + fileName() + ' (' + mb(blob.size) + ').';
       }
